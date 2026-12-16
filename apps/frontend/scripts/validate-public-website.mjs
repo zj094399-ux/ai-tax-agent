@@ -31,7 +31,7 @@ const requiredSourceTokens = [
   'public-v4-flow-stage',
   'public-v4-flow-path',
   'public-v4-flow-packet',
-  'public-v4-shot-copy-mask',
+  '<caption>',
   'demo-queue',
   'public-v4-heading',
   'PublicWorkflowMotion',

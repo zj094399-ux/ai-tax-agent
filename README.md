@@ -1,46 +1,48 @@
 # AI 财税员工
 
-面向代理记账机构的自托管协作平台。企业提交需求，财税人员审核 AI 草稿，在外部系统办理后上传回执，由主管复核归档。正式开票、入账和申报须经授权人员审核。
+[![Docker 验收](https://github.com/zj094399-ux/ai-tax-agent/actions/workflows/docker.yml/badge.svg)](https://github.com/zj094399-ux/ai-tax-agent/actions/workflows/docker.yml)
 
-当前为本地开源准备版，尚未完成独立部署验收。请仅使用虚构数据。模型、OCR 等外部服务可能另行收费。
+面向代理记账机构的自托管平台。企业提交需求，财税人员核对资料与 AI 草稿，在外部系统办理后上传回执，主管复核后归档。项目提供企业端、财税工作台、机构管理和平台运营四个界面。
 
-## 模块
+**当前为测试版。** 只使用虚构数据。开票、入账和申报必须经授权人员审核。模型和真实业务接口默认不作为演示前提，接入第三方服务可能产生费用。
 
-- apps/frontend 包括企业端、财税工作台、机构管理和平台运营界面。
-- apps/backend 包括任务、审批、凭证、权限、模型适配和可选积分管理。
-- packages/api-contract 保存前后端接口约定。
+## 先体验演示环境
 
-## 本地验证
+安装 Node.js 24、Docker 和 Docker Compose v2。在仓库根目录操作。Mac 使用 Docker Desktop 时可直接双击 **Start-Demo.command**。Linux 或 macOS 也可以运行以下命令。
 
-使用 Node.js 24 在项目根目录运行以下命令，无需配置外部服务。
-
-```sh
-node --test apps/backend/server/t81-credit-domain*.test.js
+```bash
+node scripts/init-local.mjs --demo
+demo() { docker compose -p tax-demo --env-file apps/backend/private-runtime/demo/.env.local -f apps/backend/docker-compose.yml "$@"; }
+demo config --format json | node scripts/check-local-compose.mjs tax-demo
+demo build app frontend
+demo up -d --no-build --wait --wait-timeout 240
+demo exec -T app node apps/backend/scripts/seed-local-demo.mjs
 ```
 
-该测试覆盖积分预留、幂等、租户边界和无套餐机构。新机构无需计费时应保持未绑定。已启用计费后再停用可能阻止新任务，请勿直接修改存量账本。
+打开 [演示登录页](http://127.0.0.1:18080/login)。初始密码在本机的 `apps/backend/private-runtime/demo/.env.local`。首次登录按页面提示修改密码，之后使用新密码。请勿分享配置文件、验证码或完整日志。
 
-## 授权
+| 角色 | 用户名 | 初始密码字段 |
+| --- | --- | --- |
+| 机构管理员 | agency_demo | ADMIN_INITIAL_PASSWORD |
+| 企业客户 | customer_demo | CUSTOMER_INITIAL_PASSWORD |
 
-项目自有代码拟采用 Apache-2.0，见 LICENSE。第三方依赖沿用各自许可，DEPENDENCIES.tsv 为锁文件清单。图片及第三方内容的再分发授权待核验。
+首次初始化创建虚构机构、企业、账号、会话与示例知识。已有机构时跳过初始化。重新运行不会重置密码。使用上面的终端命令启动后，在同一终端运行 `demo stop` 停止服务并保留数据。
 
-## 本地 Docker 试运行
+## 自用与演示数据隔离
 
-在项目根目录使用 Node.js 24 和 Docker Compose v2。先确认 8080、3001、15432 端口空闲。仅使用虚构数据。
+| 环境 | Compose 项目 | 前端 | 后端 | PostgreSQL |
+| --- | --- | --- | --- | --- |
+| 演示 | tax-demo | 18080 | 13001 | 25432 |
+| 自用开发 | tax-local | 8080 | 3001 | 15432 |
 
-```sh
-node scripts/init-local.mjs
-docker compose --env-file apps/backend/private-runtime/.env.local -f apps/backend/docker-compose.yml config --quiet
-docker compose --env-file apps/backend/private-runtime/.env.local -f apps/backend/docker-compose.yml up --build -d
-docker compose --env-file apps/backend/private-runtime/.env.local -f apps/backend/docker-compose.yml ps
-```
+Mac 双击 Start-Local.command 可启动独立开发环境。它不自动创建演示机构。需要体验账号时请选择演示环境。两者都仅绑定本机，关闭了生产就绪检查，不可直接开放到公网。企业微信接入需要把 PUBLIC_APP_URL 配置为自己的 HTTPS 站点源地址。
 
-所有服务就绪后访问 http://127.0.0.1:8080/login 。初始化脚本随机生成本地凭据，重复运行保留原值。请妥善保存 apps/backend/private-runtime/.env.local，勿上传该文件或分享完整的 Compose 配置输出。开发配置关闭生产就绪检查，禁止公网使用。容器启动与登录仍待实机验证。
+Inspect-Demo.command 只统计演示库和本地备份、归档、日志占用。停止服务不会清除数据库。删除前应核对项目、卷、备份和归档范围，避免误删自用数据。请勿全局清理 Docker。
 
-企业微信默认未配置。使用时在本地配置中设置 PUBLIC_APP_URL 为自己的 HTTPS 站点源地址，不带路径，然后重建应用容器。部署示例中的 tax.example 为保留示例域名。
+## 参与开发
 
-## Docker 演示数据隔离
+- [贡献指南](CONTRIBUTING.md) 包含本地检查命令。
+- [安全说明](SECURITY.md) 说明如何报告问题和保护数据。
+- [依赖清单](DEPENDENCIES.tsv) 列出锁文件中的第三方组件，含按平台选择的可选依赖。
 
-Mac 上双击 Start-Demo.command，使用独立的 tax-demo 项目。浏览器地址为 http://127.0.0.1:18080/login 。仅在没有机构记录时初始化虚构机构、企业、会话和示例知识。机构账号 agency_demo 与企业账号 customer_demo 的初始密码分别对应 apps/backend/private-runtime/demo/.env.local 的 ADMIN_INITIAL_PASSWORD 与 CUSTOMER_INITIAL_PASSWORD。请勿录入真实业务数据。
-
-Start-Local.command 使用 tax-local 项目，不调用演示初始化。两套环境的数据库卷、端口、日志、备份和密钥分开。停止容器仍会保留数据。清理前应分别核对演示卷、备份目录和归档日志，切勿全局清理 Docker。已有项目的历史数据不会自动迁移或删除。
+自有代码采用 [Apache License 2.0](LICENSE)。第三方依赖沿用各自许可。仓库提供源码，不分发预构建镜像。重新分发二进制文件时请核对实际打包的依赖和相应许可，包括 sharp 的 libvips 组件。
