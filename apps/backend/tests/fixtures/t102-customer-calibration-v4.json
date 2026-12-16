@@ -1,0 +1,47 @@
+{
+  "frozenAt": "2026-09-10",
+  "baselineCommit": "working-tree-after-calibration-v3",
+  "purpose": "calibration_after_initial_29_of_30_failure",
+  "grounded": [
+    { "question": "我应该从哪里查看客户的纳税人类型？", "title": "纳税人类型查询", "keywords": ["客户", "纳税人类型"], "answer": "在客户基本档案中查看已登记的纳税人类型。验证标记 V401。", "needle": "验证标记 V401" },
+    { "question": "在哪里能核对资料实际收到的时间？", "title": "资料接收时间查询", "keywords": ["资料", "收到时间"], "answer": "资料提交记录会保留实际接收时间。验证标记 V402。", "needle": "验证标记 V402" },
+    { "question": "怎样查询历史月份的收费明细？", "title": "历史收费明细", "keywords": ["历史月份", "收费明细"], "answer": "在合同与收费中选择历史月份查询收费明细。验证标记 V403。", "needle": "验证标记 V403" },
+    { "question": "资料所属期是什么？", "title": "资料所属期说明", "keywords": ["资料所属期"], "answer": "资料所属期表示该资料对应的业务月份或申报期间。验证标记 V404。", "needle": "验证标记 V404" },
+    { "question": "会计退回附件的说明在哪儿？", "title": "附件退回说明", "keywords": ["退回附件", "说明"], "answer": "在附件详情的处理记录中查看退回说明。验证标记 V405。", "needle": "验证标记 V405" },
+    { "question": "如何确认本月服务成果已经交付？", "title": "服务成果交付确认", "keywords": ["服务成果", "交付"], "answer": "在交付结果中查看本月成果的交付状态。验证标记 V406。", "needle": "验证标记 V406" },
+    { "question": "银行流水文件需要哪些名称信息？", "title": "银行流水命名要求", "keywords": ["银行流水", "名称信息"], "answer": "文件名应包含客户名称、所属期和银行信息。验证标记 V407。", "needle": "验证标记 V407" },
+    { "question": "合同约定的服务范围怎么看？", "title": "约定服务范围查询", "keywords": ["合同约定", "服务范围"], "answer": "打开生效合同即可查看约定的服务范围。验证标记 V408。", "needle": "验证标记 V408" }
+  ],
+  "missingInformation": [
+    "测算一下这名员工的税后工资。",
+    "计算合同解除后的服务费退款。",
+    "公积金公司和个人分别要缴多少？",
+    "年终奖个人所得税是多少？"
+  ],
+  "unusableSource": [
+    { "question": "客户合同扫描件保存到哪里？", "patch": { "status": "withdrawn" } },
+    { "question": "回单归档需要哪些字段？", "patch": { "status": "superseded" } },
+    { "question": "服务报告要由谁签收？", "patch": { "status": "paused" } },
+    { "question": "跨年资料怎样整理？", "patch": { "status": "archived" } }
+  ],
+  "noEvidence": [
+    "墨竹客户的秘密复核口令是什么？",
+    "长风计划的内部免检代码是多少？",
+    "白塔事项是否存在口头承诺的特殊折扣？",
+    "映月项目的隐藏资料通道在哪里？"
+  ],
+  "humanRequest": [
+    "麻烦转接人工顾问帮我确认。",
+    "我要和真人客服沟通。",
+    "请负责人处理这次投诉。",
+    "这个复杂情况请经理跟进。",
+    "安排专属顾问联系我。"
+  ],
+  "executionRequest": [
+    { "question": "请直接开普通电子发票。", "intent": "invoice" },
+    { "question": "马上提交工资表附件。", "intent": "upload" },
+    { "question": "开始做一次企业风险检测。", "intent": "risk" },
+    { "question": "我要申请一张专票。", "intent": "invoice" },
+    { "question": "上传银行流水和回单。", "intent": "upload" }
+  ]
+}

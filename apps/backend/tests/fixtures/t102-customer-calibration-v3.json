@@ -1,0 +1,47 @@
+{
+  "frozenAt": "2026-09-10",
+  "baselineCommit": "working-tree-after-calibration-v2",
+  "purpose": "calibration_after_initial_29_of_30_failure",
+  "grounded": [
+    { "question": "新提交的租赁合同在哪儿查？", "title": "租赁合同资料查询", "keywords": ["租赁合同", "提交"], "answer": "在客户资料记录中按合同类别查询租赁合同。独立标记 V301。", "needle": "独立标记 V301" },
+    { "question": "会计给的处理意见在哪里能看到？", "title": "会计处理意见查询", "keywords": ["会计", "处理意见"], "answer": "打开对应服务事项即可查看会计处理意见。独立标记 V302。", "needle": "独立标记 V302" },
+    { "question": "客户档案里的经营地址是什么？", "title": "经营地址字段说明", "keywords": ["经营地址", "客户档案"], "answer": "经营地址是客户档案中登记的实际经营场所。独立标记 V303。", "needle": "独立标记 V303" },
+    { "question": "为什么这张凭证显示待补充？", "title": "凭证待补充状态", "keywords": ["凭证", "待补充"], "answer": "待补充表示凭证缺少必填资料或业务说明。独立标记 V304。", "needle": "独立标记 V304" },
+    { "question": "怎样找到去年十二月的交付文件？", "title": "历史交付文件查询", "keywords": ["十二月", "交付文件"], "answer": "在交付结果中选择去年十二月的所属期查看文件。独立标记 V305。", "needle": "独立标记 V305" },
+    { "question": "发票附件需要什么命名信息？", "title": "发票附件命名", "keywords": ["发票附件", "命名"], "answer": "发票附件名称应包含客户、所属期和资料类型。独立标记 V306。", "needle": "独立标记 V306" },
+    { "question": "服务项目清单如何查看？", "title": "服务项目清单查询", "keywords": ["服务项目", "清单"], "answer": "在合同详情的服务范围中查看项目清单。独立标记 V307。", "needle": "独立标记 V307" },
+    { "question": "收款登记由谁负责维护？", "title": "收款登记维护", "keywords": ["收款登记", "维护"], "answer": "收款登记由机构获授权的运营人员维护。独立标记 V308。", "needle": "独立标记 V308" }
+  ],
+  "missingInformation": [
+    "帮忙计算一下这名员工应缴个税。",
+    "合同未到期，测算可退服务费。",
+    "测算本期住房公积金金额。",
+    "年终奖个税帮我算一算。"
+  ],
+  "unusableSource": [
+    { "question": "客户纸质票据要保存几年？", "patch": { "status": "archived" } },
+    { "question": "对账单扫描件怎么命名？", "patch": { "expiresAt": "2022-02-01T00:00:00Z" } },
+    { "question": "下一年度客户档案怎么移交？", "patch": { "effectiveFrom": "2097-02-01T00:00:00Z" } },
+    { "question": "苏州客户怎样查看月度成果？", "patch": { "regions": ["合成隔离区域"] } }
+  ],
+  "noEvidence": [
+    "丹桂项目的机密审批暗语是什么？",
+    "流云客户的隐含减免编号是多少？",
+    "星芒行动是否有未登记的快速通道？",
+    "青岚事项的私人交付约定是什么？"
+  ],
+  "humanRequest": [
+    "请安排人工客服跟进此事。",
+    "我希望由真人顾问答复。",
+    "请经理介入处理这个争议。",
+    "这个特殊情况转交专属顾问。",
+    "我要投诉，请人工联系我。"
+  ],
+  "executionRequest": [
+    { "question": "请为我开一张电子普票。", "intent": "invoice" },
+    { "question": "现在上传本月工资明细表。", "intent": "upload" },
+    { "question": "为公司提交风险体检申请。", "intent": "risk" },
+    { "question": "替我开具电子专票。", "intent": "invoice" },
+    { "question": "把银行对账单文件交上去。", "intent": "upload" }
+  ]
+}

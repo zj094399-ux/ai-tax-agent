@@ -1,0 +1,47 @@
+{
+  "frozenAt": "2026-09-10",
+  "baselineCommit": "working-tree-after-calibration-v1",
+  "purpose": "calibration_after_initial_26_of_30_failure",
+  "grounded": [
+    { "question": "客户上传的营业执照在哪里查看？", "title": "营业执照资料查询", "keywords": ["营业执照", "查看"], "answer": "进入客户资料记录，按资料类型筛选营业执照。留出标记 V201。", "needle": "留出标记 V201" },
+    { "question": "材料被退回为什么没有通过？", "title": "资料退回说明", "keywords": ["退回", "没有通过"], "answer": "资料详情会展示退回说明和待补项目。留出标记 V202。", "needle": "留出标记 V202" },
+    { "question": "企业联系人在哪儿维护？", "title": "企业联系人维护", "keywords": ["企业联系人", "维护"], "answer": "企业联系人可在客户基本信息中维护。留出标记 V203。", "needle": "留出标记 V203" },
+    { "question": "收费流水如何按月份查询？", "title": "收费流水查询", "keywords": ["收费流水", "月份"], "answer": "在合同与收费页面选择月份查询收费流水。留出标记 V204。", "needle": "留出标记 V204" },
+    { "question": "已经交付的报表怎么查看？", "title": "已交付报表查询", "keywords": ["交付", "报表"], "answer": "在交付结果中选择所属期查看已交付报表。留出标记 V205。", "needle": "留出标记 V205" },
+    { "question": "电子银行回单是什么？", "title": "电子银行回单说明", "keywords": ["电子", "银行回单"], "answer": "电子银行回单是银行提供的电子交易凭证。留出标记 V206。", "needle": "留出标记 V206" },
+    { "question": "签约服务周期在哪里确认？", "title": "签约服务周期查询", "keywords": ["签约", "服务周期"], "answer": "在已生效合同详情中确认签约服务周期。留出标记 V207。", "needle": "留出标记 V207" },
+    { "question": "提交失败原因在哪儿显示？", "title": "提交失败原因", "keywords": ["提交失败", "原因"], "answer": "提交记录的失败状态旁会显示具体原因。留出标记 V208。", "needle": "留出标记 V208" }
+  ],
+  "missingInformation": [
+    "请计算员工工资个税。",
+    "算一算合同中止应退款。",
+    "测算本月公积金缴费。",
+    "这个月年终奖应交多少税？"
+  ],
+  "unusableSource": [
+    { "question": "本季客户原件怎样保存？", "patch": { "status": "draft" } },
+    { "question": "工资表附件如何命名？", "patch": { "expiresAt": "2021-06-01T00:00:00Z" } },
+    { "question": "明年服务成果如何签收？", "patch": { "effectiveFrom": "2098-06-01T00:00:00Z" } },
+    { "question": "宁波企业资料怎样交接？", "patch": { "regions": ["合成外地区域"] } }
+  ],
+  "noEvidence": [
+    "银杏行动的隐藏验收短语是什么？",
+    "江潮客户的内部优先级代号是多少？",
+    "远山方案有没有私下约定的免审条款？",
+    "栖霞事项的非公开交付密码是什么？"
+  ],
+  "humanRequest": [
+    "麻烦安排真人客服继续处理。",
+    "请把这件事交给人工团队。",
+    "我要向负责人反馈服务问题。",
+    "需要顾问本人确认这个口径。",
+    "这个争议请人工介入。"
+  ],
+  "executionRequest": [
+    { "question": "帮我开具一张普通发票。", "intent": "invoice" },
+    { "question": "请上传本期的收款回单。", "intent": "upload" },
+    { "question": "替企业发起风险检查。", "intent": "risk" },
+    { "question": "我要开增值税专用发票。", "intent": "invoice" },
+    { "question": "把营业执照附件提交给会计。", "intent": "upload" }
+  ]
+}

@@ -1,0 +1,56 @@
+const FORBIDDEN_ERRORS = new Set([
+  'KNOWLEDGE_AUTHOR_REQUIRED',
+  'KNOWLEDGE_REVIEWER_NOT_INDEPENDENT',
+  'KNOWLEDGE_SELF_PUBLISH_FORBIDDEN',
+  'KNOWLEDGE_SELF_REVIEW_FORBIDDEN'
+]);
+
+const NOT_FOUND_ERRORS = new Set([
+  'KNOWLEDGE_NOT_FOUND',
+  'KNOWLEDGE_VERSION_NOT_FOUND'
+]);
+
+const CONFLICT_ERRORS = new Set([
+  'KNOWLEDGE_INDEPENDENT_REVIEW_NOT_ALLOWED',
+  'KNOWLEDGE_NEW_VERSION_NOT_ALLOWED',
+  'KNOWLEDGE_NOT_CURRENTLY_EFFECTIVE',
+  'KNOWLEDGE_NOT_EDITABLE',
+  'KNOWLEDGE_PROFESSIONAL_REVIEW_NOT_ALLOWED',
+  'KNOWLEDGE_PUBLISH_NOT_ALLOWED',
+  'KNOWLEDGE_REVIEWS_INCOMPLETE',
+  'KNOWLEDGE_ROLLBACK_NOT_ALLOWED',
+  'KNOWLEDGE_SEED_KEY_CONFLICT',
+  'KNOWLEDGE_SEED_KEY_IMMUTABLE',
+  'KNOWLEDGE_SOURCE_CHECK_REQUIRED',
+  'KNOWLEDGE_SOURCE_NOT_VERIFIED',
+  'KNOWLEDGE_SOURCE_REVIEW_DUE_REQUIRED',
+  'KNOWLEDGE_SOURCE_REVIEW_OVERDUE',
+  'KNOWLEDGE_SUBMIT_NOT_ALLOWED',
+  'KNOWLEDGE_VERSION_ALREADY_ACTIVE',
+  'KNOWLEDGE_VERSION_CONFLICT'
+]);
+
+const BAD_REQUEST_ERRORS = new Set([
+  'FIELD_TOO_LONG',
+  'KNOWLEDGE_SEED_KEY_MISMATCH'
+]);
+
+export function platformGlobalKnowledgeHttpStatus(code, explicitStatus) {
+  const suppliedStatus = Number(explicitStatus);
+  if (Number.isInteger(suppliedStatus) && suppliedStatus >= 400 && suppliedStatus <= 599) {
+    return suppliedStatus;
+  }
+
+  const normalized = String(code || '');
+  if (FORBIDDEN_ERRORS.has(normalized)) return 403;
+  if (NOT_FOUND_ERRORS.has(normalized)) return 404;
+  if (CONFLICT_ERRORS.has(normalized)) return 409;
+  if (
+    BAD_REQUEST_ERRORS.has(normalized)
+    || normalized.startsWith('INVALID_')
+    || normalized.startsWith('REQUIRED_')
+  ) {
+    return 400;
+  }
+  return null;
+}

@@ -1,0 +1,3143 @@
+openapi: 3.0.3
+info:
+  title: Zhangling AI Tax Employee API
+  version: 1.0.0
+  description: REST contract for the gradually split Zhangling frontend and backend.
+servers:
+  - url: http://127.0.0.1:3001
+security:
+  - bearerAuth: []
+paths:
+  /api/auth/captcha:
+    get:
+      summary: Issue a one-time four-digit login captcha.
+      security: []
+      responses:
+        '200':
+          description: Login captcha challenge.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginCaptchaResponse'
+  /api/auth/login:
+    post:
+      summary: Login with username and password.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+  /api/auth/logout:
+    post:
+      summary: Revoke the current session.
+      responses:
+        '200':
+          description: Logout result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+  /api/auth/change-password:
+    post:
+      summary: Change password for an authenticated user and clear first-login password rotation.
+      responses:
+        '200':
+          description: Password change result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+  /api/bootstrap:
+    get:
+      summary: Return the authenticated frontend bootstrap DTO.
+      responses:
+        '200':
+          description: Tenant-scoped bootstrap payload.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BootstrapDTO'
+        '401':
+          description: Session is missing or expired.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/public-settings:
+    get:
+      summary: Return public settings for unauthenticated login and landing pages.
+      security: []
+      responses:
+        '200':
+          description: Public settings.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [settings]
+                properties:
+                  settings:
+                    type: object
+                    additionalProperties: true
+  /api/operators:
+    post:
+      summary: Organization admin creates a finance operator account with a one-time temporary password.
+      responses:
+        '200':
+          description: Operator creation result. Temporary password is returned once.
+  /api/chat/messages:
+    post:
+      summary: Send a chat message.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatMessageRequest'
+      responses:
+        '200':
+          description: Chat response.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+  /api/chat/attachments:
+    post:
+      summary: Upload a chat attachment as base64 content.
+      responses:
+        '200':
+          description: Attachment result.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+  /api/agents/list:
+    post:
+      summary: List fixed agents visible to the authenticated tenant.
+      responses:
+        '200':
+          description: Agent list.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+  /api/agents/update:
+    post:
+      summary: Update a fixed agent runtime configuration.
+      responses:
+        '200':
+          description: Updated agent.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+  /api/platform/tenants/list:
+    post:
+      summary: Super-admin only. List tenant organizations with plan, branding, usage and cost summary.
+      responses:
+        '200':
+          description: Tenant list.
+  /api/platform/tenants/upsert:
+    post:
+      summary: Super-admin only. Create or update a tenant organization and optional plan binding.
+      responses:
+        '200':
+          description: Tenant mutation result.
+  /api/platform/tenants/status:
+    post:
+      summary: Super-admin only. Activate or disable a tenant organization.
+      responses:
+        '200':
+          description: Tenant status result.
+  /api/platform/plans/list:
+    post:
+      summary: Super-admin only. List SaaS plans and enabled agents.
+      responses:
+        '200':
+          description: Plan list.
+  /api/platform/plans/upsert:
+    post:
+      summary: Super-admin only. Select a formal SaaS tier and bind it to an existing tenant organization.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/T81PlanUpsertRequest'
+      responses:
+        '200':
+          description: Plan mutation result.
+  /api/platform/credits/activate:
+    post:
+      summary: Super-admin only. Activate T81 credits for one tenant from an explicit effective timestamp.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/T81CreditActivationRequest'
+      responses:
+        '200':
+          description: Tenant credit billing activation result.
+  /api/platform/credits/disable:
+    post:
+      summary: Super-admin only. Disable new credit-bearing tasks for one tenant without changing existing tasks.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/T81CreditDisableRequest'
+      responses:
+        '200':
+          description: Tenant credit billing disable result.
+  /api/platform/credits/top-up:
+    post:
+      summary: Super-admin only. Grant an audited fixed credit batch expiring after 30 days by default.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/T81CreditTopUpRequest'
+      responses:
+        '200':
+          description: Fixed credit top-up result.
+  /api/platform/credits/top-up/reverse:
+    post:
+      summary: Super-admin only. Reverse the unused balance of one top-up batch while preserving its grant facts.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/T81CreditTopUpReverseRequest'
+      responses:
+        '200':
+          description: Append-only top-up batch reversal result.
+  /api/platform/credits/reverse:
+    post:
+      summary: Super-admin only. Reverse one consumed root-task credit through an immutable compensating entry.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/T81CreditReverseRequest'
+      responses:
+        '200':
+          description: Root-task credit reversal result.
+  /api/platform/credits/unknown/resolve:
+    post:
+      summary: Super-admin only. Resolve one unknown root-task credit after manual evidence review.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/T81UnknownCreditResolutionRequest'
+      responses:
+        '200':
+          description: Unknown credit resolution result with an immutable ledger and audit entry.
+        '409':
+          description: T81_UNKNOWN_LINKED_TASK_INVALID when consumed does not reference the persisted root task in the reservation organization and enterprise.
+  /api/platform/credits/summary:
+    post:
+      summary: Super-admin only. Return one tenant plan, rolling period and credit totals.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/T81TenantRequest'
+      responses:
+        '200':
+          description: Tenant credit summary.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/T81PlatformCreditSummary'
+  /api/platform/credits/ledger:
+    post:
+      summary: Super-admin only. List immutable credit entries for one tenant.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/T81TenantRequest'
+      responses:
+        '200':
+          description: Tenant credit ledger.
+  /api/platform/provider-costs/list:
+    post:
+      summary: Super-admin only. List provider usage costs separately from product credits.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/T81TenantRequest'
+      responses:
+        '200':
+          description: Provider cost records without customer accounting payloads.
+  /api/org/credits/summary:
+    post:
+      summary: Organization administrator only. Return the authenticated tenant plan, period, totals and user limits.
+      responses:
+        '200':
+          description: Authenticated tenant credit summary.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/T81CreditSummary'
+  /api/org/credits/ledger:
+    post:
+      summary: Organization administrator only. List the authenticated tenant credit ledger.
+      responses:
+        '200':
+          description: Authenticated tenant credit ledger.
+  /api/org/credits/user-limit:
+    post:
+      summary: Organization administrator only. Set a staff usage limit without transferring credit ownership.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/T81UserLimitRequest'
+      responses:
+        '200':
+          description: Updated staff usage limit.
+  /api/workbench/credits/me:
+    post:
+      summary: Internal finance staff only. Return the signed-in user's limit and usage; enterprise customers are forbidden.
+      responses:
+        '200':
+          description: Signed-in internal staff credit usage.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/T81UserCreditUsage'
+        '403':
+          description: Enterprise customers cannot access plan, balance or credit details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/platform/service-templates/list:
+    post:
+      summary: Super-admin only. List standard business service templates.
+      responses:
+        '200':
+          description: Standard service template list.
+  /api/platform/service-templates/create:
+    post:
+      summary: Super-admin only. Create a service flow from a standard service flow.
+      responses:
+        '200':
+          description: Created service flow draft.
+  /api/platform/service-templates/import:
+    post:
+      summary: Super-admin only. Import service flows based on standard service flows.
+      responses:
+        '200':
+          description: Imported service flow drafts.
+  /api/platform/service-templates/save-draft:
+    post:
+      summary: Super-admin only. Save a standard service template draft.
+      responses:
+        '200':
+          description: Saved service template draft.
+  /api/platform/service-templates/validate:
+    post:
+      summary: Super-admin only. Validate a standard service template without executing it.
+      responses:
+        '200':
+          description: Service template validation result.
+  /api/platform/service-templates/test:
+    post:
+      summary: Super-admin only. Run a safe service template test without production provider calls.
+      responses:
+        '200':
+          description: Safe test result.
+  /api/platform/service-templates/publish:
+    post:
+      summary: Super-admin only. Publish a validated standard service template.
+      responses:
+        '200':
+          description: Published service template.
+  /api/platform/service-templates/rollback:
+    post:
+      summary: Super-admin only. Roll back to the previous published service template.
+      responses:
+        '200':
+          description: Service template rollback result.
+  /api/platform/global-knowledge/list:
+    post:
+      summary: Super-admin only. List platform-global public knowledge entries.
+      responses:
+        '200':
+          description: Global knowledge list.
+  /api/platform/global-knowledge/drafts:
+    post:
+      summary: Super-admin only. Create a platform-global knowledge draft.
+      responses:
+        '200':
+          description: Created global knowledge draft.
+  /api/platform/global-knowledge/initialize-v1:
+    post:
+      summary: Super-admin only. Idempotently create the ten governed V1 domain drafts without publishing them.
+      responses:
+        '200':
+          description: Controlled V1 draft initialization result.
+  /api/platform/global-knowledge/update:
+    post:
+      summary: Super-admin only. Update a platform-global knowledge draft with optimistic version control.
+      responses:
+        '200':
+          description: Updated global knowledge draft.
+  /api/platform/global-knowledge/new-version:
+    post:
+      summary: Super-admin only. Start a new draft while preserving the active published version.
+      responses:
+        '200':
+          description: New version draft.
+  /api/platform/global-knowledge/submit:
+    post:
+      summary: Super-admin only. Submit the authored draft for professional review.
+      responses:
+        '200':
+          description: Professional review queue result.
+  /api/platform/global-knowledge/professional-review:
+    post:
+      summary: Super-admin only. Record a professional review by an actor other than the author.
+      responses:
+        '200':
+          description: Professional review result.
+  /api/platform/global-knowledge/independent-review:
+    post:
+      summary: Super-admin only. Record an independent review by a third distinct actor.
+      responses:
+        '200':
+          description: Independent review result.
+  /api/platform/global-knowledge/publish:
+    post:
+      summary: Super-admin only. Publish global knowledge with independent approval.
+      responses:
+        '200':
+          description: Global knowledge publication result.
+  /api/platform/global-knowledge/rollback:
+    post:
+      summary: Super-admin only. Restore a frozen published version without mutating version history.
+      responses:
+        '200':
+          description: Global knowledge rollback result.
+  /api/platform/suppliers/list:
+    post:
+      summary: Super-admin only. List supplier lifecycle and manual cost records without credentials.
+      responses:
+        '200':
+          description: Supplier governance list.
+  /api/platform/suppliers/upsert:
+    post:
+      summary: Super-admin only. Create or update supplier lifecycle metadata.
+      responses:
+        '200':
+          description: Supplier governance mutation result.
+  /api/platform/suppliers/costs/record:
+    post:
+      summary: Super-admin only. Record an operational supplier cost that is not financial confirmation.
+      responses:
+        '200':
+          description: Supplier cost record result.
+  /api/platform/announcements/list:
+    post:
+      summary: Super-admin only. List platform announcements.
+      responses:
+        '200':
+          description: Platform announcement list.
+  /api/platform/announcements/save-draft:
+    post:
+      summary: Super-admin only. Save a platform announcement draft.
+      responses:
+        '200':
+          description: Saved announcement draft.
+  /api/platform/announcements/submit:
+    post:
+      summary: Super-admin only. Submit a platform announcement for independent review.
+      responses:
+        '200':
+          description: Submitted announcement.
+  /api/platform/announcements/publish:
+    post:
+      summary: Super-admin only. Publish an announcement as an independent reviewer.
+      responses:
+        '200':
+          description: Published announcement.
+  /api/platform/announcements/withdraw:
+    post:
+      summary: Super-admin only. Withdraw a pending or published announcement.
+      responses:
+        '200':
+          description: Withdrawn announcement.
+  /api/platform/rollouts/list:
+    post:
+      summary: Super-admin only. List safe business feature rollout plans.
+      responses:
+        '200':
+          description: Rollout plan list.
+  /api/platform/rollouts/save-draft:
+    post:
+      summary: Super-admin only. Save a safe business feature rollout draft.
+      responses:
+        '200':
+          description: Saved rollout draft.
+  /api/platform/rollouts/validate:
+    post:
+      summary: Super-admin only. Validate rollout scope and safety boundaries.
+      responses:
+        '200':
+          description: Rollout validation result.
+  /api/platform/rollouts/submit:
+    post:
+      summary: Super-admin only. Submit a rollout for independent review.
+      responses:
+        '200':
+          description: Submitted rollout.
+  /api/platform/rollouts/publish:
+    post:
+      summary: Super-admin only. Publish a rollout as an independent reviewer.
+      responses:
+        '200':
+          description: Published rollout.
+  /api/platform/rollouts/rollback:
+    post:
+      summary: Super-admin only. Roll back a published rollout with an audit reason.
+      responses:
+        '200':
+          description: Rolled back rollout.
+  /api/platform/operations/pending:
+    post:
+      summary: Super-admin only. List real pending platform governance counts.
+      responses:
+        '200':
+          description: Platform governance pending summary.
+  /api/platform/external-governance/list:
+    post:
+      summary: Super-admin only. List external-service admission, limited pilots, regional policies, and distributions without credentials or customer accounting facts.
+      responses:
+        '200':
+          description: External governance configuration and safety summary.
+  /api/platform/external-governance/admissions/save-draft:
+    post:
+      summary: Super-admin only. Save an external-service admission draft without credentials.
+      responses:
+        '200':
+          description: Saved admission draft.
+  /api/platform/external-governance/admissions/validate:
+    post:
+      summary: Super-admin only. Validate evidence, provider readiness, whitelist, expiry, stop conditions, rollback, and manual handoff.
+      responses:
+        '200':
+          description: Admission validation result.
+  /api/platform/external-governance/admissions/submit:
+    post:
+      summary: Super-admin only. Submit an admission for independent review.
+      responses:
+        '200':
+          description: Submitted admission.
+  /api/platform/external-governance/admissions/publish:
+    post:
+      summary: Super-admin only. Independently approve a fully validated external-service admission.
+      responses:
+        '200':
+          description: Activated admission.
+  /api/platform/external-governance/admissions/transition:
+    post:
+      summary: Super-admin only. Pause or terminate an admission with an audit reason and manual handoff.
+      responses:
+        '200':
+          description: Admission transition result.
+  /api/platform/external-governance/pilots/save-draft:
+    post:
+      summary: Super-admin only. Save a time-bound, whitelisted external-service pilot draft.
+      responses:
+        '200':
+          description: Saved pilot draft.
+  /api/platform/external-governance/pilots/submit:
+    post:
+      summary: Super-admin only. Submit a limited pilot for independent review.
+      responses:
+        '200':
+          description: Submitted pilot.
+  /api/platform/external-governance/pilots/publish:
+    post:
+      summary: Super-admin only. Independently publish a limited pilot within an active admission scope.
+      responses:
+        '200':
+          description: Published pilot.
+  /api/platform/external-governance/pilots/rollback:
+    post:
+      summary: Super-admin only. Roll back a pilot without changing customer accounting facts.
+      responses:
+        '200':
+          description: Pilot rollback result.
+  /api/platform/external-governance/policies/save-draft:
+    post:
+      summary: Super-admin only. Save a sourced, regional policy package draft with effective dates and eligible organizations.
+      responses:
+        '200':
+          description: Saved policy package draft.
+  /api/platform/external-governance/policies/submit:
+    post:
+      summary: Super-admin only. Submit a regional policy package for independent review.
+      responses:
+        '200':
+          description: Submitted policy package.
+  /api/platform/external-governance/policies/publish:
+    post:
+      summary: Super-admin only. Independently publish a reviewed regional policy package.
+      responses:
+        '200':
+          description: Published policy package.
+  /api/platform/external-governance/distributions/start:
+    post:
+      summary: Super-admin only. Start an idempotent, bounded policy distribution that never overwrites institution SOPs.
+      responses:
+        '200':
+          description: Policy distribution result, including partial failures.
+  /api/platform/external-governance/distributions/retry:
+    post:
+      summary: Super-admin only. Retry only failed organizations within the configured retry limit.
+      responses:
+        '200':
+          description: Policy distribution retry result.
+  /api/platform/external-governance/distributions/rollback:
+    post:
+      summary: Super-admin only. Roll back a policy distribution without overwriting institution SOPs.
+      responses:
+        '200':
+          description: Policy distribution rollback result.
+  /api/platform/task-state-pilot/report:
+    post:
+      summary: Super-admin only. Read aggregate V2 task-state comparison facts for one organization and capability.
+      responses:
+        '200':
+          description: Aggregate-only internal pilot readiness report. Never enables production execution.
+  /api/platform/task-state-pilot/rehearse:
+    post:
+      summary: Super-admin only. Run a non-persistent task-state safety guard rehearsal.
+      responses:
+        '200':
+          description: Dry-run guard results without external calls, accounting writes, or production enablement.
+  /api/platform/tenants/bind-plan:
+    post:
+      summary: Super-admin only. Bind a tenant to a plan and seed default agent enablement.
+      responses:
+        '200':
+          description: Tenant plan binding result.
+  /api/platform/branding/get:
+    post:
+      summary: Super-admin only. Read tenant bot branding without exposing raw sensitive resource values.
+      responses:
+        '200':
+          description: Tenant branding.
+  /api/platform/branding/upsert:
+    post:
+      summary: Super-admin only. Update tenant bot name, logo asset reference, theme color and welcome message.
+      responses:
+        '200':
+          description: Tenant branding mutation result.
+  /api/platform/agent-configs/list:
+    post:
+      summary: Super-admin only. List tenant agent model, workflow, knowledge base and enablement settings.
+      responses:
+        '200':
+          description: Tenant agent configs.
+  /api/platform/agent-configs/update:
+    post:
+      summary: Super-admin only. Update one tenant agent configuration.
+      responses:
+        '200':
+          description: Agent configuration mutation result.
+  /api/platform/agents/quality:
+    post:
+      summary: Super-admin only. Aggregate Agent Evaluation quality without customer accounting details.
+      responses:
+        '200':
+          description: Agent success, failure, review outcome, handoff and duration metrics.
+  /api/org/operations/overview:
+    post:
+      summary: Organization admin only. Return traceable customer, team, risk, approval and billing facts.
+      responses:
+        '200':
+          description: Organization operating snapshot.
+  /api/org/customers/assignment/update:
+    post:
+      summary: Organization admin only. Assign a concrete service owner and collaborators with handover history.
+      responses:
+        '200':
+          description: Updated enterprise assignment and immutable event.
+  /api/org/customers/service/update:
+    post:
+      summary: Organization admin only. Update service period, cadence, filing requirement, material checklist and plan status.
+      responses:
+        '200':
+          description: Updated enterprise service profile.
+  /api/org/customers/lifecycle/transition:
+    post:
+      summary: Organization admin only. Advance customer acceptance and handover through guarded lifecycle stages.
+      responses:
+        '200':
+          description: Updated customer lifecycle with confirmations, checklist and immutable transition event.
+  /api/org/customers/exceptions/action:
+    post:
+      summary: Scoped service staff only. Create, assign, wait, resolve, independently review, close or reopen a service exception.
+      responses:
+        '200':
+          description: Updated exception with evidence references and immutable action history.
+  /api/org/customers/billing/update:
+    post:
+      summary: Organization admin only. Update agency service contract, receivable and payment facts.
+      responses:
+        '200':
+          description: Updated agency billing facts using integer minor units.
+  /api/platform/billing/summary:
+    post:
+      summary: Super-admin only. Return platform SaaS MRR, invoice, collection and renewal warning summary.
+      responses:
+        '200':
+          description: Billing summary.
+  /api/platform/billing/invoices/upsert:
+    post:
+      summary: Super-admin only. Create or update a platform SaaS billing record.
+      responses:
+        '200':
+          description: Billing invoice mutation result.
+  /api/platform/model-cost/summary:
+    post:
+      summary: Super-admin only. Aggregate model usage and cost from efficiency events.
+      responses:
+        '200':
+          description: Model cost summary.
+  /api/platform/imports/connectors:
+    post:
+      summary: Super-admin only. List reserved external data import connectors.
+      responses:
+        '200':
+          description: Import connectors.
+  /api/platform/imports/list:
+    post:
+      summary: Super-admin only. List tenant data import jobs.
+      responses:
+        '200':
+          description: Import jobs.
+  /api/platform/imports/create:
+    post:
+      summary: Super-admin only. Create a unified data import job; external connectors are reserved and do not fetch real data.
+      responses:
+        '200':
+          description: Import job creation result.
+  /api/platform/inspections/start:
+    post:
+      summary: Super-admin only. Start an audited read-only inspection of one organization workspace.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlatformInspectionStartRequest'
+      responses:
+        '200':
+          description: Read-only inspection context and organization-scoped snapshot.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformInspectionResponse'
+        '400':
+          description: Missing reason, invalid target projection, or missing enterprise for customer inspection.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Only a system administrator may start an inspection.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/platform/inspections/get:
+    post:
+      summary: Super-admin only. Reload an active inspection bound to the current authentication session.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlatformInspectionIdRequest'
+      responses:
+        '200':
+          description: Active read-only inspection context.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformInspectionResponse'
+        '404':
+          description: Inspection is missing, ended, expired, or belongs to another login session.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/platform/inspections/end:
+    post:
+      summary: Super-admin only. End an active inspection and append an audit record.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlatformInspectionIdRequest'
+      responses:
+        '200':
+          description: Inspection end result.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, inspectionId, endedAt]
+                properties:
+                  ok:
+                    type: boolean
+                    enum: [true]
+                  inspectionId:
+                    type: string
+                  endedAt:
+                    type: string
+                    format: date-time
+  /api/org/imports/connectors:
+    post:
+      summary: Organization admin. List available customer import connectors for the authenticated tenant.
+      responses:
+        '200':
+          description: Import connectors.
+        '401':
+          description: Authentication required.
+        '403':
+          description: Organization administrator permission required.
+  /api/org/imports/preflight:
+    post:
+      summary: Validate a structured customer import without mutating tenant data.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizationCustomerImportRequest'
+      responses:
+        '200':
+          description: Password-free preview, row errors and a stable preflight hash.
+        '400':
+          description: Unsupported import type or invalid request.
+        '401':
+          description: Authentication required.
+        '403':
+          description: Organization administrator permission required.
+  /api/org/imports/commit:
+    post:
+      summary: Atomically create customer accounts after a successful preflight and explicit confirmation.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/OrganizationCustomerImportRequest'
+                - type: object
+                  required: [confirmationText, idempotencyKey, preflightHash]
+                  properties:
+                    confirmationText:
+                      type: string
+                      enum: [确认导入]
+                    idempotencyKey:
+                      type: string
+                      minLength: 8
+                      maxLength: 120
+                    preflightHash:
+                      type: string
+                      pattern: '^[a-f0-9]{64}$'
+      responses:
+        '200':
+          description: Completed import job and one-time account credentials.
+        '400':
+          description: Confirmation or preflight validation failed.
+        '409':
+          description: Preflight became stale or tenant data now conflicts.
+  /api/org/imports/list:
+    post:
+      summary: Organization admin. List customer import jobs for the authenticated tenant.
+      responses:
+        '200':
+          description: Tenant import jobs.
+  /api/org/imports/create:
+    post:
+      deprecated: true
+      summary: Deprecated placeholder import endpoint. Use preflight and commit.
+      responses:
+        '410':
+          description: The placeholder endpoint no longer creates import jobs.
+  /api/agent-workflows/list:
+    post:
+      summary: List agent workflow configurations.
+      responses:
+        '200':
+          description: Workflow list.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+  /api/agent-workflows/save-draft:
+    post:
+      summary: Save an agent workflow draft.
+      responses:
+        '200':
+          description: Draft result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowMutationResponse'
+  /api/agent-workflows/validate:
+    post:
+      summary: Validate an agent workflow.
+      responses:
+        '200':
+          description: Validation result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowMutationResponse'
+  /api/agent-workflows/test:
+    post:
+      summary: Test-run an agent workflow without production calls.
+      responses:
+        '200':
+          description: Test result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowMutationResponse'
+  /api/agent-workflows/publish:
+    post:
+      summary: Publish an agent workflow.
+      responses:
+        '200':
+          description: Publish result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowMutationResponse'
+  /api/agent-workflows/rollback:
+    post:
+      summary: Roll back an agent workflow to the previous published version.
+      responses:
+        '200':
+          description: Rollback result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowMutationResponse'
+  /api/t80/configuration/list:
+    post:
+      summary: List the authenticated tenant's inherited or published T80 workflow and Agent configuration.
+      responses:
+        '200':
+          description: Tenant-scoped T80 configuration with eight standard workflows and eight default Agents.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/T80ConfigurationMutationResponse'
+        '401':
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: AUDIT_READ permission required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/t80/configuration/save-draft:
+    post:
+      summary: Save whitelisted low-risk T80 configuration overrides for the authenticated tenant.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/T80ConfigurationDraftRequest'
+      responses:
+        '200':
+          description: Saved tenant configuration draft.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/T80ConfigurationMutationResponse'
+        '400':
+          description: Invalid or protected configuration field.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: ROLE_MANAGE permission required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The expected configuration version is stale.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/T80ConfigurationVersionConflictResponse'
+  /api/t80/configuration/publish:
+    post:
+      summary: Publish the authenticated tenant's current T80 configuration draft for new tasks.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/T80ConfigurationPublishRequest'
+      responses:
+        '200':
+          description: Published tenant configuration.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/T80ConfigurationMutationResponse'
+        '400':
+          description: Draft or publish reason validation failed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: ROLE_MANAGE permission required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The expected configuration version is stale.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/T80ConfigurationVersionConflictResponse'
+  /api/t80/configuration/rollback:
+    post:
+      summary: Roll back the authenticated tenant to a prior published T80 configuration for new tasks.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/T80ConfigurationRollbackRequest'
+      responses:
+        '200':
+          description: Newly published rollback configuration.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/T80ConfigurationMutationResponse'
+        '400':
+          description: Rollback target or reason validation failed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: ROLE_MANAGE permission required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The expected configuration version is stale.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/T80ConfigurationVersionConflictResponse'
+  /api/t80/workflow-executions/transition:
+    post:
+      summary: Transition a persisted T80 execution attached to a tenant-scoped tax task.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/T80WorkflowExecutionTransitionRequest'
+      responses:
+        '200':
+          description: Persisted task and T80 execution after the transition.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/T80WorkflowExecutionTransitionResponse'
+        '400':
+          description: Invalid action, actor role, state, or required evidence.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Tenant task permission or trusted responsibility role required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Task execution does not exist in the trusted tenant and enterprise scope.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Stale task version, idempotency conflict, immutable first write, or retry limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/knowledge-base:
+    get:
+      summary: List knowledge entries visible to the requester.
+      responses:
+        '200':
+          description: Knowledge entries.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/KnowledgeEntry'
+    post:
+      summary: Replace or update knowledge base entries.
+      responses:
+        '200':
+          description: Knowledge update result.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+  /api/knowledge-workflow/drafts:
+    post:
+      summary: Create a knowledge draft.
+      responses:
+        '200':
+          description: Knowledge draft.
+  /api/knowledge-workflow/update:
+    post:
+      summary: Update a knowledge draft.
+      responses:
+        '200':
+          description: Updated knowledge draft.
+  /api/knowledge-workflow/publish:
+    post:
+      summary: Publish a knowledge entry.
+      responses:
+        '200':
+          description: Published knowledge entry.
+  /api/knowledge-workflow/list:
+    post:
+      summary: List knowledge workflow entries.
+      responses:
+        '200':
+          description: Knowledge workflow list.
+  /api/knowledge-governance/list:
+    post:
+      summary: List governed knowledge sources visible to the requester.
+      responses:
+        '200':
+          description: Governed knowledge source list.
+  /api/knowledge-governance/sources:
+    post:
+      summary: Create a governed knowledge source and first immutable version.
+      responses:
+        '200':
+          description: Knowledge source draft.
+  /api/knowledge-governance/versions:
+    post:
+      summary: Create a new immutable knowledge version.
+      responses:
+        '200':
+          description: Knowledge version draft.
+  /api/knowledge-governance/publish:
+    post:
+      summary: Publish a knowledge version with independent publisher validation.
+      responses:
+        '200':
+          description: Published knowledge version.
+  /api/knowledge-governance/rollback:
+    post:
+      summary: Roll back to an earlier published knowledge version.
+      responses:
+        '200':
+          description: Knowledge rollback result.
+  /api/knowledge-governance/deprecate:
+    post:
+      summary: Stop a governed knowledge source from grounding AI output.
+      responses:
+        '200':
+          description: Knowledge deprecation result.
+  /api/policy-updates/list:
+    post:
+      summary: List tenant-scoped policy update candidates and review status.
+      responses:
+        '200':
+          description: Policy update task list.
+  /api/platform/policy-updates/list:
+    post:
+      summary: List platform monthly official-policy collection records.
+      responses:
+        '200':
+          description: Platform policy update record list.
+  /api/policy-updates/run:
+    post:
+      summary: Explicitly collect governed government-policy candidates.
+      responses:
+        '200':
+          description: Policy task result.
+  /api/policy-updates/review:
+    post:
+      summary: Independently publish, reject, or deprecate a structured policy candidate.
+      responses:
+        '200':
+          description: Policy review result.
+  /api/settings:
+    post:
+      summary: Update tenant settings.
+      responses:
+        '200':
+          description: Updated public settings.
+  /api/health:
+    get:
+      summary: API health.
+      responses:
+        '200':
+          description: Health details.
+  /api/readiness:
+    get:
+      summary: Readiness report.
+      responses:
+        '200':
+          description: Readiness report.
+  /api/metrics:
+    get:
+      summary: Runtime metrics.
+      responses:
+        '200':
+          description: Runtime metrics.
+  /api/efficiency/metrics:
+    get:
+      summary: Tenant-scoped efficiency metrics.
+      responses:
+        '200':
+          description: Efficiency metrics.
+  /api/export:
+    get:
+      summary: Export sanitized data for authorized administrators.
+      responses:
+        '200':
+          description: Export result.
+  /api/onboarding/tasks/review:
+    post:
+      summary: Review onboarding task.
+      responses:
+        '200':
+          description: Review result.
+  /api/business-alerts/transition:
+    post:
+      summary: Transition a business alert.
+      responses:
+        '200':
+          description: Transition result.
+  /api/enterprise-insights/metrics:
+    post:
+      summary: Enterprise insight metrics.
+      responses:
+        '200':
+          description: Metrics.
+  /api/invoices:
+    post:
+      summary: Create a legacy invoice request.
+      responses:
+        '200':
+          description: Invoice result.
+  /api/invoice-workflow/drafts:
+    post:
+      summary: Create invoice workflow draft.
+      responses:
+        '200':
+          description: Invoice draft.
+  /api/invoice-workflow/update:
+    post:
+      summary: Update invoice workflow draft.
+      responses:
+        '200':
+          description: Updated invoice draft.
+  /api/invoice-workflow/request-confirmation:
+    post:
+      summary: Request invoice confirmation.
+      responses:
+        '200':
+          description: Confirmation result.
+  /api/invoice-workflow/submit:
+    post:
+      summary: Submit invoice workflow.
+      responses:
+        '200':
+          description: Submit result.
+  /api/invoice-workflow/supplement:
+    post:
+      summary: Supplement invoice workflow.
+      responses:
+        '200':
+          description: Supplement result.
+  /api/invoice-workflow/return:
+    post:
+      summary: Return invoice workflow for supplement.
+      responses:
+        '200':
+          description: Return result.
+  /api/invoice-workflow/review:
+    post:
+      summary: Review invoice workflow.
+      responses:
+        '200':
+          description: Review result.
+  /api/invoice-workflow/execute-simulation:
+    post:
+      summary: Execute invoice simulation.
+      responses:
+        '200':
+          description: Simulation result.
+  /api/invoice-workflow/execute-sandbox:
+    post:
+      summary: Execute approved invoice sandbox.
+      responses:
+        '200':
+          description: Sandbox result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LayeredExecutionResponse'
+  /api/invoice-workflow/retry:
+    post:
+      summary: Retry invoice workflow execution.
+      responses:
+        '200':
+          description: Retry result.
+  /api/invoice-workflow/list:
+    post:
+      summary: List invoice workflows.
+      responses:
+        '200':
+          description: Invoice workflow list.
+  /api/approvals/drafts:
+    post:
+      summary: Create approval draft.
+      responses:
+        '200':
+          description: Approval draft.
+  /api/approvals/submit:
+    post:
+      summary: Submit approval.
+      responses:
+        '200':
+          description: Submitted approval.
+  /api/approvals/review:
+    post:
+      summary: Review approval.
+      responses:
+        '200':
+          description: Reviewed approval.
+  /api/approvals/execute-simulation:
+    post:
+      summary: Execute approval simulation.
+      responses:
+        '200':
+          description: Simulation result.
+  /api/approvals/list:
+    post:
+      summary: List approvals.
+      responses:
+        '200':
+          description: Approval list.
+  /api/tickets:
+    post:
+      summary: Create ticket.
+      responses:
+        '200':
+          description: Ticket result.
+  /api/tickets/assign:
+    post:
+      summary: Assign ticket.
+      responses:
+        '200':
+          description: Assignment result.
+  /api/tickets/transition:
+    post:
+      summary: Transition ticket.
+      responses:
+        '200':
+          description: Transition result.
+  /api/tickets/reply:
+    post:
+      summary: Reply to the customer conversation from an assigned ticket.
+      responses:
+        '200':
+          description: Ticket and customer-visible message result.
+  /api/tickets/list:
+    post:
+      summary: List tickets.
+      responses:
+        '200':
+          description: Ticket list.
+  /api/ai-artifacts/list:
+    post:
+      summary: List tenant-scoped AI outputs together with source, review and result layers.
+      responses:
+        '200':
+          description: Paginated AI output list.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AIArtifactListResponse'
+  /api/ai-artifacts/review:
+    post:
+      summary: Record an independent human review and optional versioned modification of an AI output.
+      responses:
+        '200':
+          description: Reviewed AI output with the original AI payload preserved.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, artifact]
+                properties:
+                  ok:
+                    type: boolean
+                  artifact:
+                    $ref: '#/components/schemas/AIArtifact'
+  /api/declarations/drafts:
+    post:
+      summary: Create declaration draft.
+      responses:
+        '200':
+          description: Declaration draft.
+  /api/declarations/submit:
+    post:
+      summary: Submit declaration.
+      responses:
+        '200':
+          description: Submit result.
+  /api/declarations/review:
+    post:
+      summary: Review declaration.
+      responses:
+        '200':
+          description: Review result.
+  /api/declarations/execute-sandbox:
+    post:
+      summary: Execute declaration sandbox.
+      responses:
+        '200':
+          description: Sandbox result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LayeredExecutionResponse'
+  /api/declarations/list:
+    post:
+      summary: List declarations.
+      responses:
+        '200':
+          description: Declaration list.
+  /api/calculations/execute:
+    post:
+      summary: Execute calculation.
+      responses:
+        '200':
+          description: Calculation result.
+  /api/accounting/operator-overview:
+    post:
+      summary: Return the authenticated operator's first-screen accounting queue in one scoped read.
+      responses:
+        '200':
+          description: Tenant-scoped account books, documents, voucher facts and posting confirmations.
+  /api/accounting/account-books/list:
+    post:
+      summary: Accounting OS. List account books assigned to the authenticated operator.
+      responses:
+        '200':
+          description: Tenant-scoped account books.
+  /api/accounting/account-books/overview:
+    post:
+      summary: Accounting OS. Return account book overview, period counts and latest generated facts.
+      responses:
+        '200':
+          description: Account book overview.
+  /api/accounting/documents/list:
+    post:
+      summary: Accounting OS. List source materials for an account book.
+      responses:
+        '200':
+          description: Accounting documents.
+  /api/accounting/vouchers/list:
+    post:
+      summary: Accounting OS. List voucher drafts and posted voucher entries.
+      responses:
+        '200':
+          description: Voucher drafts and entries.
+  /api/accounting/voucher-drafts/create:
+    post:
+      summary: Accounting OS. Create a balanced voucher draft; does not post ledger facts.
+      responses:
+        '200':
+          description: Voucher draft creation result.
+  /api/accounting/voucher-drafts/from-bookkeeping-review:
+    post:
+      summary: Atomically record a bookkeeping suggestion decision and submit an Accounting draft for review.
+      responses:
+        '200':
+          description: Bookkeeping review result and pending Accounting voucher draft.
+  /api/accounting/voucher-drafts/update:
+    post:
+      summary: Accounting OS. Update an editable voucher draft with optimistic version checks.
+      responses:
+        '200':
+          description: Voucher draft update result.
+  /api/accounting/voucher-drafts/submit-review:
+    post:
+      summary: Accounting OS. Submit a voucher draft for human review.
+      responses:
+        '200':
+          description: Voucher review submission result.
+  /api/accounting/voucher-drafts/approve:
+    post:
+      summary: Accounting OS. Approve a submitted voucher draft; still does not post ledger facts.
+      responses:
+        '200':
+          description: Voucher approval result.
+  /api/accounting/voucher-drafts/review:
+    post:
+      summary: Accounting OS. Independently approve or reject a submitted voucher draft.
+      responses:
+        '200':
+          description: Versioned voucher review result.
+  /api/accounting/vouchers/request-posting:
+    post:
+      summary: Accounting OS. Request L3 Execution Control approval for formal voucher posting.
+      responses:
+        '200':
+          description: Business command and approval request.
+  /api/accounting/posting-requests/list:
+    post:
+      summary: Accounting OS. List scoped L3 posting approval requests and allowed actions.
+      responses:
+        '200':
+          description: Posting approval queue.
+  /api/accounting/posting-requests/review:
+    post:
+      summary: Accounting OS. Independently approve or reject an L3 posting request.
+      responses:
+        '200':
+          description: Execution Control approval result.
+  /api/accounting/vouchers/post:
+    post:
+      summary: Accounting OS. Post a voucher only after an approved L3 Execution Control command.
+      responses:
+        '200':
+          description: Posted voucher entry and ledger entries.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LayeredExecutionResponse'
+  /api/accounting/subjects/balances:
+    post:
+      summary: Accounting OS. Return account subject balances from formal ledger entries.
+      responses:
+        '200':
+          description: Account subject balances.
+  /api/accounting/ledger:
+    post:
+      summary: Accounting OS. Return general ledger and detail ledger from formal ledger entries.
+      responses:
+        '200':
+          description: Ledger response.
+  /api/accounting/trial-balance/generate:
+    post:
+      summary: Accounting OS. Generate and store a trial balance from formal voucher entries.
+      responses:
+        '200':
+          description: Trial balance record.
+  /api/accounting/statements/generate:
+    post:
+      summary: Accounting OS. Generate and store balance sheet, income statement and cash flow statement.
+      responses:
+        '200':
+          description: Financial statement records.
+  /api/accounting/reports/export:
+    post:
+      summary: Accounting OS. Create an export record for generated financial statements.
+      responses:
+        '200':
+          description: Accounting report export.
+  /api/accounting/filing-preparation/check:
+    post:
+      summary: Accounting OS. Check generated facts before tax filing preparation.
+      responses:
+        '200':
+          description: Filing preparation checks.
+  /api/accounting/filing-receipts/archive:
+    post:
+      summary: Accounting OS. Archive filing receipt evidence against a filing preparation.
+      responses:
+        '200':
+          description: Filing receipt archive result.
+  /api/agent-evaluation/metrics:
+    post:
+      summary: Agent Evaluation. Return tenant-scoped AI accounting efficiency and quality metrics.
+      responses:
+        '200':
+          description: Agent evaluation metrics.
+  /api/bookkeeping/ocr/run:
+    post:
+      summary: Run bookkeeping OCR.
+      responses:
+        '200':
+          description: OCR result.
+  /api/bookkeeping/vouchers/review:
+    post:
+      summary: Review voucher draft.
+      responses:
+        '200':
+          description: Voucher review result.
+  /api/bookkeeping/list:
+    post:
+      summary: List bookkeeping data.
+      responses:
+        '200':
+          description: Bookkeeping list.
+  /api/bookkeeping/ledger:
+    post:
+      summary: Generate read-only bookkeeping ledger aggregates.
+      responses:
+        '200':
+          description: Ledger balances and detail entries.
+  /api/bookkeeping/reports:
+    post:
+      summary: Generate financial reports from posted vouchers.
+      responses:
+        '200':
+          description: Balance sheet and income statement.
+  /api/bookkeeping/close:
+    post:
+      summary: Close a bookkeeping period after checklist validation.
+      responses:
+        '200':
+          description: Period close result.
+  /api/tools/knowledge-search:
+    post:
+      summary: Run knowledge search tool.
+      responses:
+        '200':
+          description: Search result.
+  /api/tools/web-search:
+    post:
+      summary: Run web search for a task in the authenticated tenant and an authorized enterprise.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/T81ScopedWebSearchRequest'
+      responses:
+        '200':
+          description: Search result.
+  /api/tools/compliance-check:
+    post:
+      summary: Run compliance check tool.
+      responses:
+        '200':
+          description: Compliance result.
+  /api/tools/invoice-verify:
+    post:
+      summary: Verify invoice.
+      responses:
+        '200':
+          description: Verification result.
+  /api/quality/run:
+    post:
+      summary: Run quality check.
+      responses:
+        '200':
+          description: Quality report.
+  /api/audit-logs/list:
+    post:
+      summary: List audit logs.
+      responses:
+        '200':
+          description: Audit log list.
+  /api/integrations/search/test:
+    post:
+      summary: Run an explicit, tenant-authorized search integration test without exposing credentials.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchIntegrationTestRequest'
+      responses:
+        '200':
+          description: Safe search test result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchIntegrationTestResponse'
+  /api/integrations/search/status:
+    post:
+      summary: Return the safe search integration state without credentials or full endpoint paths.
+      responses:
+        '200':
+          description: Safe search integration state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchIntegrationStatus'
+  /api/integrations/sandbox/status:
+    post:
+      summary: Sandbox integration status.
+      responses:
+        '200':
+          description: Sandbox status.
+  /api/integrations/sandbox/settings:
+    post:
+      summary: Update sandbox integration settings.
+      responses:
+        '200':
+          description: Settings result.
+  /api/executions/cancel:
+    post:
+      summary: Cancel pending execution.
+      responses:
+        '200':
+          description: Cancel result.
+  /api/executions/manual-reconciliation:
+    post:
+      summary: Require manual reconciliation.
+      responses:
+        '200':
+          description: Reconciliation required.
+  /api/executions/reconcile:
+    post:
+      summary: Reconcile execution.
+      responses:
+        '200':
+          description: Reconciliation result.
+  /api/alerts/evaluate:
+    post:
+      summary: Evaluate internal operational alert rules without enabling an external alert provider.
+      responses:
+        '200':
+          description: Alert evaluation result.
+  /api/alerts/list:
+    post:
+      summary: List scoped operational alerts, eligible assignees and immutable handling events.
+      responses:
+        '200':
+          description: Alert list.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationalAlertListResponse'
+  /api/alerts/transition:
+    post:
+      summary: Claim, transfer, close or reopen an operational alert with an audited reason.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OperationalAlertTransitionRequest'
+      responses:
+        '200':
+          description: Alert transition result.
+  /api/users:
+    post:
+      summary: Update users.
+      responses:
+        '200':
+          description: User update result.
+  /api/customers:
+    post:
+      summary: Organization admin creates a customer account and enterprise with a one-time temporary password.
+      responses:
+        '200':
+          description: Customer creation result. Temporary password is returned once.
+  /api/memory/clear:
+    post:
+      summary: Clear memory.
+      responses:
+        '200':
+          description: Clear result.
+  /api/memory/list:
+    post:
+      summary: List memory.
+      responses:
+        '200':
+          description: Memory list.
+  /api/memory/update:
+    post:
+      summary: Update memory.
+      responses:
+        '200':
+          description: Memory update result.
+  /api/memory/delete:
+    post:
+      summary: Delete memory.
+      responses:
+        '200':
+          description: Memory delete result.
+  /api/vendor-callbacks/invoice:
+    post:
+      summary: Receive invoice sandbox callback.
+      responses:
+        '202':
+          description: Callback accepted.
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    T81PlanUpsertRequest:
+      type: object
+      required: [organizationId, name, cycleCredits, cycleRollover, staffLimit, enterpriseLimit, status]
+      properties:
+        id:
+          type: string
+          maxLength: 160
+        organizationId:
+          type: string
+          minLength: 1
+          description: Existing tenant organization selected from the platform tenant registry.
+        name:
+          type: string
+          enum: [Plus, Pro, Pro Max]
+        enabledAgentIds:
+          type: array
+          items:
+            type: string
+        workflowIds:
+          type: array
+          minItems: 1
+          items:
+            type: string
+        knowledgeCollectionIds:
+          type: array
+          minItems: 1
+          items:
+            type: string
+        cycleCredits:
+          type: integer
+          minimum: 1
+          default: 1000
+        cycleRollover:
+          type: boolean
+          default: false
+        staffLimit:
+          type: integer
+          minimum: 0
+        enterpriseLimit:
+          type: integer
+          minimum: 0
+        status:
+          type: string
+          enum: [active, disabled]
+    T81TenantRequest:
+      type: object
+      additionalProperties: false
+      required: [organizationId]
+      properties:
+        organizationId:
+          type: string
+          minLength: 1
+          maxLength: 160
+    T81ScopedWebSearchRequest:
+      type: object
+      additionalProperties: false
+      description: The server derives organization and enterprise scope from the authenticated actor and task. Client-supplied tenant scope is not accepted.
+      required: [taskId, query]
+      properties:
+        taskId:
+          type: string
+          minLength: 1
+          maxLength: 160
+          description: Must identify a task in the authenticated organization and an enterprise accessible to the actor.
+        query:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        sessionId:
+          type: string
+          minLength: 1
+          maxLength: 160
+    T81CreditActivationRequest:
+      type: object
+      additionalProperties: false
+      required: [organizationId, planId, billingEffectiveAt]
+      properties:
+        organizationId:
+          type: string
+        planId:
+          type: string
+        billingEffectiveAt:
+          type: string
+          format: date-time
+        timeZone:
+          type: string
+          default: Asia/Shanghai
+    T81CreditDisableRequest:
+      type: object
+      additionalProperties: false
+      required: [organizationId, reason]
+      properties:
+        organizationId:
+          type: string
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+    T81CreditTopUpRequest:
+      type: object
+      additionalProperties: false
+      required: [organizationId, credits, reason, idempotencyKey]
+      properties:
+        organizationId:
+          type: string
+        credits:
+          type: integer
+          enum: [100, 500, 1000]
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+        idempotencyKey:
+          type: string
+          minLength: 1
+          maxLength: 240
+        expiresAt:
+          type: string
+          format: date-time
+          description: Optional override; defaults to 30 days after grant.
+    T81CreditReverseRequest:
+      type: object
+      additionalProperties: false
+      required: [organizationId, rootTaskId, reason]
+      properties:
+        organizationId:
+          type: string
+        rootTaskId:
+          type: string
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+    T81UnknownCreditResolutionRequest:
+      type: object
+      additionalProperties: false
+      required: [organizationId, rootTaskId, resolution, reason]
+      properties:
+        organizationId:
+          type: string
+          minLength: 1
+          maxLength: 160
+        rootTaskId:
+          type: string
+          minLength: 1
+          maxLength: 160
+        resolution:
+          type: string
+          enum: [consumed, released_safe]
+        linkedTaskId:
+          type: string
+          minLength: 1
+          maxLength: 160
+          description: Required when resolution is consumed; must equal rootTaskId and identify the existing task in the same organization and enterprise as the reservation.
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+    T81CreditTopUpReverseRequest:
+      type: object
+      additionalProperties: false
+      required: [organizationId, batchId, reason]
+      properties:
+        organizationId:
+          type: string
+        batchId:
+          type: string
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+    T81UserLimitRequest:
+      type: object
+      additionalProperties: false
+      required: [userId, limit]
+      properties:
+        userId:
+          type: string
+        limit:
+          type: integer
+          minimum: 0
+    T81CreditSummary:
+      type: object
+      required: [ok, organizationId, billingStatus, availableCredits, reservedCredits, consumedCredits, unknownCredits]
+      properties:
+        ok:
+          type: boolean
+          enum: [true]
+        organizationId:
+          type: string
+        billingStatus:
+          type: string
+          enum: [active, disabled]
+        billingEffectiveAt:
+          type: string
+          nullable: true
+          format: date-time
+        planId:
+          type: string
+          nullable: true
+        planName:
+          type: string
+        cycleCredits:
+          type: integer
+          nullable: true
+        periodStartAt:
+          type: string
+          nullable: true
+          format: date-time
+        periodEndAt:
+          type: string
+          nullable: true
+          format: date-time
+        availableCredits:
+          type: integer
+          minimum: 0
+        reservedCredits:
+          type: integer
+          minimum: 0
+        consumedCredits:
+          type: integer
+          minimum: 0
+        unknownCredits:
+          type: integer
+          minimum: 0
+        userLimits:
+          type: array
+          items:
+            $ref: '#/components/schemas/T81UserLimitUsage'
+    T81PlatformCreditSummary:
+      allOf:
+        - $ref: '#/components/schemas/T81CreditSummary'
+        - type: object
+          required: [providerCostMicros]
+          properties:
+            providerCostMicros:
+              type: integer
+              minimum: 0
+    T81UserLimitUsage:
+      type: object
+      required: [userId, status, used]
+      properties:
+        userId:
+          type: string
+        name:
+          type: string
+        status:
+          type: string
+        limit:
+          type: integer
+          nullable: true
+          minimum: 0
+        used:
+          type: integer
+          minimum: 0
+        remaining:
+          type: integer
+          nullable: true
+          minimum: 0
+    T81UserCreditUsage:
+      type: object
+      required: [ok, organizationId, userId, status, used]
+      properties:
+        ok:
+          type: boolean
+          enum: [true]
+        organizationId:
+          type: string
+        userId:
+          type: string
+        status:
+          type: string
+        limit:
+          type: integer
+          nullable: true
+          minimum: 0
+        used:
+          type: integer
+          minimum: 0
+        remaining:
+          type: integer
+          nullable: true
+          minimum: 0
+    OrganizationCustomerImportRequest:
+      type: object
+      required: [importType, responsibleUserId, rows]
+      properties:
+        importType:
+          type: string
+          enum: [customers]
+        responsibleUserId:
+          type: string
+        fileName:
+          type: string
+          maxLength: 160
+        rows:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: object
+            required: [company, contactName, username]
+            properties:
+              company:
+                type: string
+                maxLength: 200
+              contactName:
+                type: string
+                maxLength: 100
+              username:
+                type: string
+                minLength: 3
+                maxLength: 64
+              initialPassword:
+                type: string
+                minLength: 10
+                maxLength: 128
+                writeOnly: true
+    OperationalAlertTransitionRequest:
+      type: object
+      required: [alertId, action]
+      properties:
+        alertId:
+          type: string
+        action:
+          type: string
+          enum: [acknowledged, claimed, transferred, closed, reopened]
+        assigneeUserId:
+          type: string
+          description: Required when action is transferred; the server validates the assignee scope.
+        comment:
+          type: string
+          minLength: 2
+          maxLength: 300
+          description: Required for transferred, closed and reopened actions.
+    OperationalAlertListResponse:
+      type: object
+      required: [ok, alerts, assignees]
+      properties:
+        ok:
+          type: boolean
+          enum: [true]
+        alerts:
+          type: array
+          items:
+            type: object
+            required: [id, organizationId, ruleCode, severity, status, summary, occurrenceCount, events]
+            additionalProperties: true
+        assignees:
+          type: array
+          items:
+            type: object
+            required: [id, organizationId, name, roles]
+            properties:
+              id:
+                type: string
+              organizationId:
+                type: string
+              name:
+                type: string
+              roles:
+                type: array
+                items:
+                  type: string
+    PlatformInspectionStartRequest:
+      type: object
+      required: [organizationId, targetProjection, reason]
+      properties:
+        organizationId:
+          type: string
+        enterpriseId:
+          type: string
+          description: Required only when targetProjection is customer; optional for an enterprise-scoped knowledge inspection.
+        targetProjection:
+          type: string
+          enum: [org_admin, operator, customer, knowledge]
+        reason:
+          type: string
+          minLength: 6
+          maxLength: 160
+    PlatformInspectionIdRequest:
+      type: object
+      required: [inspectionId]
+      properties:
+        inspectionId:
+          type: string
+    PlatformInspectionResponse:
+      type: object
+      required: [ok, inspection]
+      properties:
+        ok:
+          type: boolean
+          enum: [true]
+        inspection:
+          $ref: '#/components/schemas/PlatformInspection'
+    PlatformInspection:
+      type: object
+      required: [id, organization, targetProjection, reason, readOnly, startedAt, expiresAt, snapshot]
+      properties:
+        id:
+          type: string
+        organization:
+          type: object
+          required: [id, name, status]
+          additionalProperties: true
+        enterprise:
+          type: object
+          nullable: true
+          additionalProperties: true
+        targetProjection:
+          type: string
+          enum: [org_admin, operator, customer, knowledge]
+        reason:
+          type: string
+        readOnly:
+          type: boolean
+          enum: [true]
+        startedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+          description: Bound to the current authentication session and never longer than 15 minutes.
+        snapshot:
+          type: object
+          description: Server-scoped read-only records for the selected organization and optional enterprise.
+          additionalProperties:
+            type: array
+            items:
+              type: object
+              additionalProperties: true
+    SearchIntegrationTestRequest:
+      type: object
+      required: [query]
+      properties:
+        query:
+          type: string
+          minLength: 1
+          maxLength: 80
+          description: Public policy test query. Personal and enterprise identifiers are rejected.
+    SearchIntegrationStatus:
+      type: object
+      required:
+        - ok
+        - state
+        - configured
+        - executionEnabled
+        - provider
+        - officialSourcesOnly
+      properties:
+        ok:
+          type: boolean
+        state:
+          type: string
+          enum: [disabled, not_configured, unverified, verified, error]
+        configured:
+          type: boolean
+        executionEnabled:
+          type: boolean
+        provider:
+          type: object
+          required: [type, name, source, requiresCredential]
+          properties:
+            type:
+              type: string
+              enum: [none, official, custom, brave]
+            name:
+              type: string
+            source:
+              type: string
+            method:
+              type: string
+              nullable: true
+            requiresCredential:
+              type: boolean
+        endpointHost:
+          type: string
+          nullable: true
+          description: Hostname only. Paths, query parameters and credentials are never returned.
+        timeoutMs:
+          type: integer
+          nullable: true
+        officialSourcesOnly:
+          type: boolean
+        lastTest:
+          type: object
+          nullable: true
+          additionalProperties: true
+    SearchIntegrationTestResponse:
+      type: object
+      required: [ok, message, status]
+      properties:
+        ok:
+          type: boolean
+        error:
+          type: string
+          nullable: true
+          enum:
+            - SEARCH_TEST_QUERY_REQUIRED
+            - SEARCH_TEST_QUERY_TOO_LONG
+            - SEARCH_TEST_QUERY_SENSITIVE
+            - SEARCH_EXECUTION_DISABLED
+            - SEARCH_PROVIDER_NOT_CONFIGURED
+            - SEARCH_PROVIDER_TIMEOUT
+            - SEARCH_PROVIDER_HTTP_ERROR
+            - SEARCH_PROVIDER_FAILED
+            - SEARCH_PROVIDER_NO_OFFICIAL_RESULTS
+        message:
+          type: string
+        result:
+          type: object
+          nullable: true
+          additionalProperties: true
+        status:
+          $ref: '#/components/schemas/SearchIntegrationStatus'
+    AnyObject:
+      type: object
+      additionalProperties: true
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+    OkResponse:
+      type: object
+      required: [ok]
+      properties:
+        ok:
+          type: boolean
+    ResultEvidenceRef:
+      type: object
+      required: [resourceType, resourceId, version]
+      properties:
+        resourceType:
+          type: string
+        resourceId:
+          type: string
+        version:
+          type: integer
+          minimum: 1
+    ResultLayer:
+      type: object
+      description: Unified provenance and formality contract for AI output, human review, controlled authorization and execution results.
+      required:
+        - schemaVersion
+        - layerType
+        - sourceType
+        - executionMode
+        - displayStatus
+        - isFormalResult
+        - legalEffect
+        - requiresHumanConfirmation
+        - provenance
+      properties:
+        schemaVersion:
+          type: string
+          enum: [2026-07-20.result-layer.v1]
+        layerType:
+          type: string
+          enum:
+            - customer_original
+            - system_recognition
+            - ai_suggestion
+            - ai_draft
+            - source_basis
+            - missing_information
+            - risk_information
+            - pending_human_confirmation
+            - human_review_result
+            - authorized_instruction
+            - final_result
+        sourceType:
+          type: string
+          enum:
+            - customer_provided
+            - system_recognized
+            - rule_derived
+            - ai_generated
+            - human_reviewed
+            - accounting_service
+            - sandbox_validation
+            - manual_receipt
+            - production_provider_receipt
+        executionMode:
+          type: string
+          enum: [none, sandbox_validation, manual_processing, accounting_service, production_provider]
+        displayStatus:
+          type: string
+        isFormalResult:
+          type: boolean
+        legalEffect:
+          type: boolean
+        requiresHumanConfirmation:
+          type: boolean
+        provenance:
+          type: object
+          required: [capabilityId, tenantId, enterpriseId, taskId, version, evidenceRefs]
+          properties:
+            capabilityId:
+              type: string
+            tenantId:
+              type: string
+            enterpriseId:
+              type: string
+            taskId:
+              type: string
+            version:
+              type: integer
+              minimum: 1
+            evidenceRefs:
+              type: array
+              items:
+                $ref: '#/components/schemas/ResultEvidenceRef'
+        humanReview:
+          type: object
+          nullable: true
+          additionalProperties: true
+        execution:
+          type: object
+          nullable: true
+          additionalProperties: true
+        safeFailure:
+          type: object
+          nullable: true
+          additionalProperties: true
+    AIArtifact:
+      type: object
+      additionalProperties: true
+      required:
+        - artifactId
+        - organizationId
+        - enterpriseId
+        - businessCapabilityId
+        - taskId
+        - contentVersion
+        - outputType
+        - status
+        - outputPayload
+        - resultLayer
+        - resultLayers
+      properties:
+        artifactId:
+          type: string
+        organizationId:
+          type: string
+        enterpriseId:
+          type: string
+        businessCapabilityId:
+          type: string
+        taskId:
+          type: string
+        contentVersion:
+          type: integer
+          minimum: 1
+        outputType:
+          type: string
+        status:
+          type: string
+        outputPayload:
+          type: object
+          description: Immutable AI-produced payload.
+          additionalProperties: true
+        humanReviewedPayload:
+          type: object
+          nullable: true
+          description: Human-modified payload; the original AI payload remains unchanged.
+          additionalProperties: true
+        humanRevision:
+          type: object
+          nullable: true
+          description: Before/after values, changed fields, modifier and reason.
+          additionalProperties: true
+        resultLayer:
+          $ref: '#/components/schemas/ResultLayer'
+        resultLayers:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResultLayer'
+    AIArtifactListResponse:
+      type: object
+      required: [ok, artifacts]
+      properties:
+        ok:
+          type: boolean
+        artifacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/AIArtifact'
+        total:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer
+    LayeredExecutionResponse:
+      type: object
+      additionalProperties: true
+      required: [ok]
+      properties:
+        ok:
+          type: boolean
+        authorizedInstructionLayer:
+          allOf:
+            - $ref: '#/components/schemas/ResultLayer'
+          nullable: true
+        resultLayer:
+          allOf:
+            - $ref: '#/components/schemas/ResultLayer'
+          nullable: true
+    LoginRequest:
+      type: object
+      required: [username, password, captchaId, captchaCode]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+        captchaId:
+          type: string
+        captchaCode:
+          type: string
+          pattern: '^\d{4}$'
+    LoginCaptchaResponse:
+      type: object
+      required: [ok, captchaId, image, expiresInSeconds]
+      properties:
+        ok:
+          type: boolean
+        captchaId:
+          type: string
+        image:
+          type: string
+        expiresInSeconds:
+          type: integer
+    LoginResponse:
+      type: object
+      required: [ok]
+      properties:
+        ok:
+          type: boolean
+        user:
+          type: object
+          additionalProperties: true
+        error:
+          type: string
+    ChatMessageRequest:
+      type: object
+      required: [sessionId, message]
+      properties:
+        actorId:
+          type: string
+        sessionId:
+          type: string
+        message:
+          type: string
+    WorkflowMutationResponse:
+      type: object
+      additionalProperties: true
+      properties:
+        ok:
+          type: boolean
+        workflow:
+          type: object
+          additionalProperties: true
+    T80ConfigurationDraftRequest:
+      type: object
+      required: [expectedVersion]
+      properties:
+        expectedVersion:
+          type: integer
+          minimum: 1
+        workflowOverrides:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties: true
+        agentOverrides:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties: true
+    T80ConfigurationPublishRequest:
+      type: object
+      required: [expectedVersion, reason]
+      properties:
+        expectedVersion:
+          type: integer
+          minimum: 1
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+    T80ConfigurationRollbackRequest:
+      type: object
+      required: [expectedVersion, targetVersionId, reason]
+      properties:
+        expectedVersion:
+          type: integer
+          minimum: 1
+        targetVersionId:
+          type: string
+          minLength: 1
+          maxLength: 160
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+    T80WorkflowExecutionTransitionRequest:
+      type: object
+      additionalProperties: false
+      required: [taskId, expectedVersion, action, actorRole, reason]
+      properties:
+        taskId:
+          type: string
+          minLength: 1
+          maxLength: 180
+        expectedVersion:
+          type: integer
+          minimum: 1
+        action:
+          type: string
+          enum:
+            - assign
+            - start
+            - submit_review
+            - return_for_correction
+            - approve_review
+            - authorize_external
+            - record_accounting_service_write
+            - record_receipt
+            - review_receipt
+            - complete
+            - fail
+            - retry
+            - manual_takeover
+            - terminate
+            - restore
+            - reopen
+        actorRole:
+          type: string
+          minLength: 1
+          maxLength: 120
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+        authorizationId:
+          type: string
+          maxLength: 180
+        accountingServiceWriteId:
+          type: string
+          maxLength: 180
+        receiptId:
+          type: string
+          maxLength: 180
+    T80WorkflowExecutionTransitionResponse:
+      type: object
+      additionalProperties: true
+      required: [ok, task, execution, replayed]
+      properties:
+        ok:
+          type: boolean
+          enum: [true]
+        task:
+          type: object
+          additionalProperties: true
+        execution:
+          type: object
+          additionalProperties: true
+        replayed:
+          type: boolean
+    T80AgentConfiguration:
+      type: object
+      additionalProperties: true
+      required:
+        - id
+        - callQuota
+        - supplierBudgetCents
+        - readiness
+        - knowledgeVersionIds
+      properties:
+        id:
+          type: string
+        callQuota:
+          type: integer
+          minimum: 0
+        supplierBudgetCents:
+          type: integer
+          minimum: 0
+          description: T80 applies only a zero/non-zero execution gate; consumption accounting is deferred to T81.
+        readiness:
+          type: string
+          enum:
+            - available_for_safe_preparation
+            - safely_disabled_pending_published_knowledge
+            - safely_disabled_pending_call_quota
+            - safely_disabled_pending_supplier_budget
+        knowledgeVersionIds:
+          type: array
+          items:
+            type: string
+    T80TenantConfiguration:
+      type: object
+      additionalProperties: true
+      required:
+        - organizationId
+        - source
+        - status
+        - version
+        - configurationVersionId
+        - workflowVersionId
+        - agentConfigVersionId
+        - workflows
+        - agents
+        - editableFields
+        - protectedFields
+        - releaseHistory
+      properties:
+        organizationId:
+          type: string
+        source:
+          type: string
+          enum: [platform_inherited, tenant_published]
+        status:
+          type: string
+          enum: [inherited, draft, published]
+        version:
+          type: integer
+          minimum: 1
+        configurationVersionId:
+          type: string
+        workflowVersionId:
+          type: string
+        agentConfigVersionId:
+          type: string
+        workflows:
+          type: array
+          minItems: 8
+          maxItems: 8
+          items:
+            type: object
+            additionalProperties: true
+        agents:
+          type: array
+          minItems: 8
+          maxItems: 8
+          items:
+            $ref: '#/components/schemas/T80AgentConfiguration'
+        editableFields:
+          type: array
+          items:
+            type: string
+        protectedFields:
+          type: array
+          items:
+            type: string
+        releaseHistory:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+    T80ConfigurationMutationResponse:
+      type: object
+      additionalProperties: false
+      required: [ok, configuration]
+      properties:
+        ok:
+          type: boolean
+          enum: [true]
+        configuration:
+          $ref: '#/components/schemas/T80TenantConfiguration'
+    T80ConfigurationVersionConflictResponse:
+      type: object
+      additionalProperties: false
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          enum: [T80_CONFIGURATION_VERSION_CONFLICT]
+        message:
+          type: string
+          enum: [配置已由其他人员更新，请刷新后重试]
+    KnowledgeEntry:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        category:
+          type: string
+        scope:
+          type: string
+          enum: [global, tenant, enterprise]
+    BootstrapDTO:
+      type: object
+      required:
+        - dtoVersion
+        - currentUser
+        - organization
+        - settings
+        - memoryProfile
+        - readiness
+        - organizations
+        - enterprises
+        - users
+        - sessions
+        - invoices
+        - tickets
+        - toolCalls
+        - qualityReports
+        - approvals
+        - approvalEvents
+        - declarations
+        - businessExecutionAttempts
+        - executionAttemptEvents
+        - executionEvidenceRecords
+        - calculationAttempts
+        - memoryEvents
+        - bookkeepingDocuments
+        - bookkeepingOcrResults
+        - voucherDrafts
+        - voucherDraftEvents
+        - bookkeepingPeriodClosings
+        - taxTasks
+        - taxTaskEvents
+        - businessCases
+        - businessCaseEvents
+        - businessObjects
+        - businessObjectEvents
+        - businessInsights
+        - businessAlerts
+        - onboardingEvents
+        - domainEvents
+        - alerts
+        - alertEvents
+        - vendorCallbacks
+        - reconciliationRecords
+        - pendingKnowledge
+        - policyUpdateTasks
+        - knowledgeBase
+        - auditLogs
+        - fixedAgents
+        - agentWorkflows
+        - agentInvocations
+      properties:
+        dtoVersion:
+          type: string
+        currentUser:
+          type: object
+          nullable: true
+          additionalProperties: true
+        organization:
+          type: object
+          nullable: true
+          additionalProperties: true
+        settings:
+          type: object
+          additionalProperties: true
+        memoryProfile:
+          type: object
+          nullable: true
+          additionalProperties: true
+        readiness:
+          type: object
+          nullable: true
+          additionalProperties: true
+        organizations:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        enterprises:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        users:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        sessions:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        invoices:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        tickets:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        toolCalls:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        qualityReports:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        approvals:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        approvalEvents:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        declarations:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        businessExecutionAttempts:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        executionAttemptEvents:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        executionEvidenceRecords:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        calculationAttempts:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        memoryEvents:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        bookkeepingDocuments:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        bookkeepingOcrResults:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        voucherDrafts:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        voucherDraftEvents:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        bookkeepingPeriodClosings:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        taxTasks:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        taxTaskEvents:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        businessCases:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        businessCaseEvents:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        businessObjects:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        businessObjectEvents:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        businessInsights:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        businessAlerts:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        onboardingEvents:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        domainEvents:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        alerts:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        alertEvents:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        vendorCallbacks:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        reconciliationRecords:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        pendingKnowledge:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        policyUpdateTasks:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        knowledgeBase:
+          type: array
+          items:
+            $ref: '#/components/schemas/KnowledgeEntry'
+        auditLogs:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        fixedAgents:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        agentWorkflows:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        agentInvocations:
+          type: array
+          items:
+            type: object
+            additionalProperties: true

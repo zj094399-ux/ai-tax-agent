@@ -1,0 +1,738 @@
+/* T92: role-driven operation components for the four production workspaces. */
+:root {
+  --zl-operation-blue: #246bfd;
+  --zl-operation-blue-strong: #174ea6;
+  --zl-operation-blue-soft: #eef4ff;
+  --zl-operation-ink: #1f2937;
+  --zl-operation-muted: #667085;
+  --zl-operation-line: #dde3ea;
+  --zl-operation-success: #087e6a;
+  --zl-operation-warning: #b54708;
+  --zl-operation-danger: #b42318;
+}
+
+.workspace-operation-system {
+  min-width: 0;
+  color: var(--zl-operation-ink);
+}
+
+/* The intelligence strip becomes an operational cockpit: state, evidence and one next action. */
+.workspace-intelligence-bar[data-operation-cockpit] {
+  border-color: #c9d9f4;
+  border-radius: 12px;
+  background: #f9fbff;
+  background-image: none;
+  box-shadow: 0 6px 18px rgb(31 41 55 / 6%);
+}
+
+.workspace-intelligence-bar[data-operation-cockpit]::before {
+  width: 4px;
+  background: var(--zl-operation-blue);
+}
+
+.workspace-intelligence-bar[data-operation-cockpit] .workspace-intelligence-signal {
+  border-color: #d6e2f6;
+  background: var(--zl-operation-blue-soft);
+  box-shadow: none;
+}
+
+.workspace-intelligence-bar[data-operation-cockpit] .workspace-intelligence-copy p {
+  gap: 7px;
+}
+
+.workspace-intelligence-copy p em {
+  display: inline-flex;
+  min-height: 20px;
+  align-items: center;
+  border-radius: 999px;
+  background: #eef2f6;
+  padding: 0 8px;
+  color: #475467;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.workspace-intelligence-copy p em[data-tone="success"] {
+  background: #eaf8f4;
+  color: var(--zl-operation-success);
+}
+
+.workspace-intelligence-copy p em[data-tone="warning"] {
+  background: #fff4e5;
+  color: var(--zl-operation-warning);
+}
+
+.workspace-intelligence-copy p em[data-tone="danger"] {
+  background: #fff0ee;
+  color: var(--zl-operation-danger);
+}
+
+.workspace-intelligence-bar[data-operation-cockpit] .workspace-intelligence-signals > div {
+  border-color: #e0e6ef;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: none;
+}
+
+.workspace-intelligence-bar[data-operation-cockpit] .workspace-intelligence-actions button {
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.workspace-intelligence-bar[data-operation-cockpit] .workspace-intelligence-actions button[data-primary="true"] {
+  box-shadow: 0 6px 14px rgb(36 107 253 / 14%);
+}
+
+/* Shared role action list. Rows are decisions, not cards nested inside another card. */
+.workspace-operation-list {
+  overflow: hidden;
+  border: 1px solid var(--zl-operation-line);
+  border-radius: 12px;
+  background: #fff;
+  background-image: none;
+  box-shadow: 0 6px 18px rgb(31 41 55 / 5%);
+}
+
+.workspace-operation-list-heading {
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid var(--zl-operation-line);
+  padding: 12px 16px;
+}
+
+.workspace-operation-list-heading p {
+  margin: 0;
+  color: var(--zl-operation-blue-strong);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.workspace-operation-list-heading h2 {
+  margin: 1px 0 0;
+  color: var(--zl-operation-ink);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 26px;
+}
+
+.workspace-operation-list-heading span {
+  display: block;
+  margin-top: 1px;
+  color: var(--zl-operation-muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.workspace-operation-list > div[role="list"] {
+  display: grid;
+}
+
+.workspace-operation-list > div[role="list"] > div {
+  border-bottom: 1px solid #edf0f4;
+}
+
+.workspace-operation-list > div[role="list"] > div:last-child {
+  border-bottom: 0;
+}
+
+.workspace-operation-list button[data-operation-action] {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  min-height: 62px;
+  grid-template-columns: 8px minmax(0, 1fr) auto 20px;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  border-bottom: 0;
+  border-radius: 0;
+  background: #fff;
+  padding: 9px 16px;
+  color: var(--zl-operation-ink);
+  text-align: left;
+}
+
+.workspace-operation-list button[data-operation-action]:hover:not(:disabled) {
+  background: #f8faff;
+}
+
+.workspace-operation-list button[data-operation-action][data-primary="true"] {
+  background: #f4f7ff;
+}
+
+.workspace-operation-marker {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #98a2b3;
+}
+
+[data-operation-action][data-tone="success"] .workspace-operation-marker {
+  background: var(--zl-operation-success);
+}
+
+[data-operation-action][data-tone="warning"] .workspace-operation-marker {
+  background: #f79009;
+}
+
+[data-operation-action][data-tone="danger"] .workspace-operation-marker {
+  background: #f04438;
+}
+
+[data-operation-action][data-primary="true"] .workspace-operation-marker {
+  box-shadow: 0 0 0 5px rgb(36 107 253 / 9%);
+  background: var(--zl-operation-blue);
+}
+
+.workspace-operation-action-copy {
+  display: block;
+  min-width: 0;
+}
+
+.workspace-operation-action-copy strong,
+.workspace-operation-action-copy small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workspace-operation-action-copy strong {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.workspace-operation-action-copy small {
+  color: var(--zl-operation-muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.workspace-operation-action-meta {
+  min-width: 58px;
+  color: #475467;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: right;
+}
+
+.workspace-operation-action-arrow {
+  color: #98a2b3;
+  font-size: 16px;
+}
+
+.workspace-operation-list button[data-operation-action][data-primary="true"] .workspace-operation-action-arrow {
+  color: var(--zl-operation-blue);
+}
+
+.workspace-operation-list button:focus-visible,
+.workspace-operation-feedback button:focus-visible,
+.workspace-commit-dock button:focus-visible,
+.workspace-commit-dock select:focus-visible,
+.customer-progress-step:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 3px solid rgb(36 107 253 / 24%);
+  outline-offset: -3px;
+}
+
+.workspace-operation-list button:disabled,
+.workspace-commit-dock button:disabled,
+.workspace-operation-feedback button:disabled,
+[data-disabled-reason]:disabled {
+  cursor: not-allowed;
+  opacity: .62;
+}
+
+/* Inline feedback stays next to the operation instead of floating as an ambiguous toast. */
+.workspace-operation-feedback {
+  display: grid;
+  min-height: 48px;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--zl-operation-line);
+  border-radius: 10px;
+  background: #f8fafc;
+  padding: 8px 12px;
+}
+
+.workspace-operation-feedback-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #98a2b3;
+}
+
+.workspace-operation-feedback[data-operation-state="pending"] .workspace-operation-feedback-indicator {
+  background: #f79009;
+}
+
+.workspace-operation-feedback[data-operation-state="success"] .workspace-operation-feedback-indicator {
+  background: var(--zl-operation-success);
+}
+
+.workspace-operation-feedback[data-operation-state="error"] .workspace-operation-feedback-indicator {
+  background: var(--zl-operation-danger);
+}
+
+.workspace-operation-feedback strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.workspace-operation-feedback p {
+  margin: 0;
+  color: var(--zl-operation-muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.workspace-operation-feedback button {
+  height: 32px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  padding: 0 11px;
+  color: #344054;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* A single commit dock explains draft state, input prerequisites and the sole primary action. */
+.workspace-commit-dock {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(240px, 1fr) minmax(220px, .7fr) auto;
+  align-items: end;
+  gap: 18px;
+  border: 1px solid #cfd8e6;
+  border-radius: 12px;
+  background: #fff;
+  background-image: none;
+  padding: 15px 16px;
+  box-shadow: 0 8px 22px rgb(31 41 55 / 6%);
+}
+
+.workspace-commit-copy {
+  min-width: 0;
+}
+
+.workspace-commit-copy > p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--zl-operation-blue-strong);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.workspace-commit-copy > p span {
+  display: inline-flex;
+  min-height: 20px;
+  align-items: center;
+  border-radius: 999px;
+  background: #eef2f6;
+  padding: 0 8px;
+  color: #475467;
+}
+
+.workspace-commit-copy > p span[data-tone="success"] {
+  background: #eaf8f4;
+  color: var(--zl-operation-success);
+}
+
+.workspace-commit-copy > p span[data-tone="warning"] {
+  background: #fff4e5;
+  color: var(--zl-operation-warning);
+}
+
+.workspace-commit-copy > p span[data-tone="danger"] {
+  background: #fff0ee;
+  color: var(--zl-operation-danger);
+}
+
+.workspace-commit-copy > strong,
+.workspace-commit-copy > small {
+  display: block;
+}
+
+.workspace-commit-copy > strong {
+  margin-top: 2px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.workspace-commit-copy > small {
+  margin-top: 1px;
+  color: var(--zl-operation-muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.workspace-commit-options label {
+  display: grid;
+  gap: 4px;
+  color: #475467;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.workspace-commit-options select {
+  width: 100%;
+  height: 40px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  padding: 0 11px;
+  color: #344054;
+  font-size: 14px;
+}
+
+.workspace-commit-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.workspace-commit-actions button {
+  height: 40px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  padding: 0 14px;
+  color: #344054;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.workspace-commit-actions button[data-primary="true"] {
+  border-color: var(--zl-operation-blue);
+  background: var(--zl-operation-blue);
+  color: #fff;
+  box-shadow: 0 6px 14px rgb(36 107 253 / 14%);
+}
+
+.workspace-commit-actions button[data-danger="true"] {
+  border-color: #f0c9c4;
+  color: var(--zl-operation-danger);
+}
+
+.workspace-commit-actions button[data-primary="true"][data-danger="true"] {
+  border-color: var(--zl-operation-danger);
+  background: var(--zl-operation-danger);
+  color: #fff;
+}
+
+/* Platform and agency overview: one flat operational surface after the cockpit. */
+[data-role-journey="platform-operations"],
+[data-role-journey="agency-service"] {
+  display: grid;
+  gap: 16px;
+}
+
+[data-role-journey="platform-operations"] .management-workspace-section,
+[data-role-journey="agency-service"] .management-workspace-section {
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgb(31 41 55 / 5%);
+}
+
+.management-platform-workspace[data-page-kind="overview"] .management-detail-body {
+  margin-top: 16px;
+}
+
+.management-platform-workspace[data-page-kind="overview"] .management-workspace-metrics,
+[data-role-journey="agency-service"] .management-workspace-metrics {
+  box-shadow: 0 6px 18px rgb(31 41 55 / 5%);
+}
+
+/* Operator review: the checklist, decision and commit state read as one operation. */
+.operator-ai-review-panel .workspace-commit-dock {
+  border-width: 1px 0 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.operator-human-decision[data-selection-first="operator-review-decision"] {
+  display: grid;
+  gap: 10px;
+}
+
+.operator-human-decision .workspace-choice-presets > div {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.operator-human-decision .workspace-choice-preset {
+  height: 40px;
+}
+
+.operator-human-decision .workspace-selection-custom {
+  margin-top: 0;
+}
+
+.operator-human-decision .workspace-selection-custom > summary {
+  color: #475467;
+}
+
+.operator-human-decision .operator-review-input {
+  margin-top: 8px;
+}
+
+/* Customer status attaches to the conversation and progress reads as a timeline, not form boxes. */
+.customer-service-layout[data-role-journey="customer-service"] {
+  gap: 12px;
+}
+
+.customer-service-layout[data-role-journey="customer-service"] .customer-current-todo {
+  margin-bottom: -13px;
+  border-radius: 12px 12px 0 0;
+  box-shadow: none;
+}
+
+.customer-service-layout[data-role-journey="customer-service"] [data-customer-primary-workspace] {
+  position: relative;
+  z-index: 1;
+}
+
+.customer-service-layout[data-role-journey="customer-service"] .customer-conversation-panel {
+  border-radius: 0 0 12px 12px;
+  box-shadow: 0 8px 22px rgb(31 41 55 / 6%);
+}
+
+.customer-progress-timeline {
+  position: relative;
+  display: grid;
+  gap: 0;
+  max-height: 260px;
+  overflow: auto;
+  padding: 8px 16px 8px 20px;
+}
+
+.customer-progress-timeline::before {
+  position: absolute;
+  top: 25px;
+  bottom: 25px;
+  left: 28px;
+  width: 1px;
+  background: #d8e0ea;
+  content: '';
+}
+
+.customer-progress-step {
+  position: relative;
+  display: grid;
+  min-height: 66px;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-bottom: 1px solid #edf0f4;
+  border-radius: 0;
+  background: transparent;
+  padding: 8px 0;
+  text-align: left;
+}
+
+.customer-progress-step:last-child {
+  border-bottom: 0;
+}
+
+.customer-progress-step:hover {
+  background: #f9fbff;
+}
+
+.customer-progress-step[data-active="true"] {
+  background: #f4f7ff;
+}
+
+.customer-progress-step-marker {
+  position: relative;
+  z-index: 1;
+  width: 10px;
+  height: 10px;
+  justify-self: center;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #98a2b3;
+  box-shadow: 0 0 0 1px #b8c3d1;
+}
+
+.customer-progress-step[data-active="true"] .customer-progress-step-marker {
+  background: var(--zl-operation-blue);
+  box-shadow: 0 0 0 2px #bcd0ff;
+}
+
+.customer-progress-step-copy {
+  min-width: 0;
+}
+
+.customer-progress-step-copy strong,
+.customer-progress-step-copy small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.customer-progress-step-copy strong {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.customer-progress-step-copy small {
+  margin-top: 1px;
+  color: var(--zl-operation-muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.customer-progress-facts {
+  overflow: hidden;
+  border: 1px solid var(--zl-operation-line);
+  border-radius: 10px;
+}
+
+.customer-progress-fact {
+  display: grid;
+  min-height: 42px;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid #edf0f4;
+  background: #fff;
+  padding: 7px 12px;
+}
+
+.customer-progress-fact:last-child {
+  border-bottom: 0;
+}
+
+.customer-progress-fact dt {
+  color: var(--zl-operation-muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.customer-progress-fact dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--zl-operation-ink);
+  font-size: 14px;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+
+.customer-progress-ticket {
+  border-bottom: 1px solid #edf0f4;
+  padding: 10px 0;
+}
+
+.customer-progress-ticket:last-child {
+  border-bottom: 0;
+}
+
+@media (max-width: 1080px) {
+  .workspace-commit-dock {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .workspace-commit-options {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 720px) {
+  .workspace-intelligence-copy p {
+    flex-wrap: wrap;
+  }
+
+  .workspace-intelligence-copy p em {
+    order: 3;
+  }
+
+  .workspace-operation-list-heading {
+    min-height: 66px;
+    padding: 10px 14px;
+  }
+
+  .workspace-operation-list button[data-operation-action] {
+    min-height: 64px;
+    grid-template-columns: 8px minmax(0, 1fr) auto;
+    padding-inline: 14px;
+  }
+
+  .workspace-operation-action-meta {
+    min-width: 44px;
+  }
+
+  .workspace-operation-action-arrow {
+    display: none;
+  }
+
+  .workspace-commit-dock {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .workspace-commit-options {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .workspace-commit-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .workspace-commit-actions button,
+  .workspace-commit-options select,
+  .workspace-operation-feedback button {
+    min-height: 44px;
+  }
+
+  .operator-human-decision .workspace-choice-presets > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .operator-human-decision .workspace-choice-preset {
+    min-height: 44px;
+    height: 44px;
+  }
+
+  .customer-service-layout[data-role-journey="customer-service"] .customer-current-todo {
+    margin-bottom: -13px;
+  }
+
+  .customer-progress-step {
+    min-height: 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-operation-system *,
+  .customer-progress-step {
+    scroll-behavior: auto !important;
+    transition-duration: .001ms !important;
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

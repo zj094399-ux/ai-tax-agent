@@ -1,0 +1,866 @@
+/* T88: deep workspace visual system. Keep detail-page rules out of globals.css. */
+:root {
+  --zl-detail-content-max: 1440px;
+  --zl-detail-control-height: 40px;
+  --zl-detail-section-title-size: 18px;
+  --zl-detail-body-line-height: 22px;
+  --zl-detail-surface-radius: 18px;
+  --zl-detail-row-height: 56px;
+  --zl-detail-page-gap: 20px;
+  --zl-detail-section-padding: 24px;
+  --zl-detail-muted-surface: #f8fafc;
+  --zl-detail-hover-surface: #f7faff;
+  --zl-detail-selected-surface: #eef4ff;
+}
+
+/* Page structure */
+.management-platform-workspace[data-page-kind="detail"] .management-console-content,
+.management-console[data-console="agency"] .management-console-content[data-page-kind="detail"] {
+  width: min(100%, var(--zl-detail-content-max));
+  padding-top: var(--zl-detail-page-gap);
+}
+
+.management-platform-workspace[data-settings-page="true"] .management-workspace-metrics {
+  display: none;
+}
+
+/* T98: settings are task centers for operators without technical training. */
+.settings-guide-heading {
+  min-height: 92px;
+}
+
+.settings-task-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.settings-task-list > li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) minmax(92px, auto) auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 88px;
+  padding: 16px 24px;
+  border-top: 1px solid #e9edf2;
+}
+
+.settings-task-number {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #eaf2ff;
+  color: #246bfd;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.settings-task-copy h3 {
+  color: #1f2937;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.settings-task-copy p,
+.settings-task-status {
+  color: #667085;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.platform-settings-choice {
+  display: grid;
+  grid-column: 2 / -1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  min-height: 56px;
+  border-radius: 10px;
+  padding: 4px 8px;
+}
+
+.platform-settings-choice:hover {
+  background: #f7faff;
+}
+
+.platform-settings-choice-action {
+  color: #246bfd;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.settings-choice-panel {
+  display: flex;
+  min-height: 128px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px;
+}
+
+.settings-choice-panel strong,
+.settings-step-note strong {
+  color: #1f2937;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.settings-choice-panel p,
+.settings-step-note p {
+  margin-top: 4px;
+  color: #667085;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.settings-step-note {
+  border-top: 1px solid #e9edf2;
+  border-bottom: 1px solid #e9edf2;
+  background: #f8fafc;
+  padding: 14px 24px;
+}
+
+.settings-unavailable {
+  min-height: 180px;
+  padding: 32px 24px;
+}
+
+.settings-unavailable h2 {
+  margin-top: 12px;
+  color: #1f2937;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 26px;
+}
+
+.settings-unavailable p {
+  margin-top: 6px;
+  color: #667085;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.management-platform-workspace[data-page-kind="detail"] .management-workspace-metrics.management-metric-band {
+  border-color: #e6ebf1;
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 3%);
+}
+
+.management-platform-workspace[data-page-kind="detail"] .management-metric-band > div,
+.management-platform-workspace[data-page-kind="detail"] .management-metric-band > .management-metric {
+  min-height: 70px;
+  gap: 8px;
+  padding: 12px 18px;
+}
+
+.management-platform-workspace[data-page-kind="detail"] .management-metric-band p {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.management-platform-workspace[data-page-kind="detail"] .management-metric-band strong {
+  margin-top: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+.management-detail-body,
+.management-console[data-console="agency"] .management-console-content[data-page-kind="detail"] > .management-workspace,
+.management-console[data-console="agency"] .management-console-content[data-page-kind="detail"] > [data-testid],
+.management-console[data-console="agency"] .management-console-content[data-page-kind="detail"] > section {
+  overflow: hidden;
+  border: 1px solid #e5eaf0;
+  border-radius: var(--zl-detail-surface-radius);
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 4%), 0 10px 28px rgb(15 23 42 / 5%);
+}
+
+.management-detail-body:empty {
+  display: none;
+}
+
+.management-detail-body > .management-workspace,
+.management-detail-body > .grid,
+.management-console[data-console="agency"] .management-console-content[data-page-kind="detail"] > .management-workspace {
+  gap: 0;
+}
+
+.management-detail-surface {
+  overflow: hidden;
+  border: 1px solid #e5eaf0;
+  border-radius: var(--zl-detail-surface-radius);
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 4%), 0 10px 28px rgb(15 23 42 / 5%);
+}
+
+/* Flatten old card stacks inside the single detail surface. */
+.management-detail-body .management-panel,
+.management-console[data-console="agency"] .management-console-content[data-page-kind="detail"] .management-panel {
+  margin: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.management-detail-body .management-panel + .management-panel,
+.management-console[data-console="agency"] .management-console-content[data-page-kind="detail"] .management-panel + .management-panel {
+  border-top: 1px solid #e9edf2;
+}
+
+.management-detail-body .grid > .management-panel,
+.management-console[data-console="agency"] .management-console-content[data-page-kind="detail"] .grid > .management-panel {
+  min-width: 0;
+}
+
+.management-detail-body .grid > .management-panel + .management-panel,
+.management-console[data-console="agency"] .management-console-content[data-page-kind="detail"] .grid > .management-panel + .management-panel {
+  border-top: 0;
+  border-left: 1px solid #e9edf2;
+}
+
+.management-detail-body .management-workspace > :not(:first-child),
+.management-console[data-console="agency"] .management-console-content[data-page-kind="detail"] .management-workspace > :not(:first-child) {
+  border-top-color: #e9edf2;
+}
+
+/* Navigation */
+.management-console .workspace-secondary-navigation {
+  margin-top: 6px;
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+
+.workspace-secondary-navigation button {
+  height: var(--zl-detail-control-height);
+  min-height: var(--zl-detail-control-height);
+  border-radius: 9px;
+  padding: 0 11px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.workspace-secondary-navigation button[data-active="true"] {
+  background: #f0f5ff;
+  color: #1f5fe8;
+  font-weight: 600;
+}
+
+/* Typography */
+.management-console .management-console-header h1,
+.operator-workbench-v51 .operator-task-context > h1,
+.customer-service-layout[data-workspace-depth="customer"] h1 {
+  font-weight: 600;
+}
+
+.management-section-header {
+  min-height: 76px;
+  align-items: center;
+  border-color: #e9edf2;
+  padding: 16px var(--zl-detail-section-padding);
+}
+
+.management-section-header h2,
+.management-section-header h3,
+.management-detail-body > h2,
+.management-detail-body > h3 {
+  margin: 0;
+  color: #1f2937;
+  font-size: var(--zl-detail-section-title-size);
+  font-weight: 600;
+  line-height: 26px;
+}
+
+.management-section-header p {
+  margin: 3px 0 0;
+  color: #667085;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.management-detail-body h4,
+.management-console[data-console="agency"] .management-console-content[data-page-kind="detail"] h4,
+.operator-operation-content h3 {
+  color: #1f2937;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.management-detail-body p,
+.management-detail-body li,
+.management-detail-body dd,
+.management-console[data-console="agency"] .management-console-content[data-page-kind="detail"] p,
+.management-console[data-console="agency"] .management-console-content[data-page-kind="detail"] li,
+.operator-operation-content p,
+.operator-operation-content li,
+.customer-service-layout[data-workspace-depth="customer"] p {
+  line-height: var(--zl-detail-body-line-height);
+}
+
+.management-detail-body small,
+.management-console[data-console="agency"] .management-console-content[data-page-kind="detail"] small,
+.operator-workbench-v51 [data-workspace-depth="detail"] small,
+.customer-service-layout[data-workspace-depth="customer"] small {
+  font-size: 12px;
+  line-height: 18px;
+}
+
+/* Buttons */
+.management-button-primary,
+.management-button-secondary,
+.management-button-danger {
+  height: var(--zl-detail-control-height);
+  min-height: var(--zl-detail-control-height);
+  border-radius: 10px;
+  padding: 0 15px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.management-button-primary {
+  box-shadow: 0 4px 12px rgb(36 107 253 / 16%);
+}
+
+.management-button-secondary {
+  border-color: #d9e0e8;
+  background: #fff;
+  color: #344054;
+}
+
+.management-button-danger {
+  border-color: #fecaca;
+  background: #fff;
+  color: #b42318;
+}
+
+.management-platform-workspace[data-page-kind="detail"] .management-detail-body button:not(.management-customer-row):not([data-visual-role="row"]),
+.management-console[data-console="agency"] .management-console-content[data-page-kind="detail"] button:not(.management-customer-row):not([data-visual-role="row"]) {
+  height: var(--zl-detail-control-height);
+  min-height: var(--zl-detail-control-height);
+  border-radius: 9px;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.management-data-grid .management-button-primary,
+.management-data-grid .management-button-secondary,
+.management-data-grid .management-button-danger,
+.management-section-action {
+  height: var(--zl-control-compact-height);
+  min-height: var(--zl-control-compact-height);
+  border-radius: 8px;
+  padding: 0 11px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.management-platform-workspace[data-page-kind="detail"] .management-data-grid .management-button-primary,
+.management-platform-workspace[data-page-kind="detail"] .management-data-grid .management-button-secondary,
+.management-platform-workspace[data-page-kind="detail"] .management-data-grid .management-button-danger,
+.management-console[data-console="agency"] .management-console-content[data-page-kind="detail"] .management-data-grid .management-button-primary,
+.management-console[data-console="agency"] .management-console-content[data-page-kind="detail"] .management-data-grid .management-button-secondary,
+.management-console[data-console="agency"] .management-console-content[data-page-kind="detail"] .management-data-grid .management-button-danger {
+  height: var(--zl-control-compact-height);
+  min-height: var(--zl-control-compact-height);
+}
+
+.management-detail-body button:focus-visible,
+.management-console[data-console="agency"] .management-console-content[data-page-kind="detail"] button:focus-visible,
+.operator-workbench-v51 [data-workspace-depth="detail"] button:focus-visible,
+.customer-service-layout[data-workspace-depth="customer"] button:focus-visible {
+  outline: 2px solid #246bfd;
+  outline-offset: 2px;
+}
+
+/* Fields, filters and action bars */
+.management-detail-form {
+  display: grid;
+  gap: 18px;
+  padding: 24px;
+}
+
+.management-detail-field {
+  display: grid;
+  gap: 7px;
+  color: #344054;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.management-detail-field > small {
+  color: #667085;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+}
+
+.management-input,
+.management-detail-field input,
+.management-detail-field select,
+.management-detail-body input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]),
+.management-detail-body select,
+.management-console[data-console="agency"] .management-console-content[data-page-kind="detail"] input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]),
+.management-console[data-console="agency"] .management-console-content[data-page-kind="detail"] select,
+.operator-workbench-v51 [data-workspace-depth="detail"] input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]),
+.operator-workbench-v51 [data-workspace-depth="detail"] select {
+  width: 100%;
+  height: var(--zl-detail-control-height);
+  min-height: var(--zl-detail-control-height);
+  border: 1px solid #d9e0e8;
+  border-radius: 9px;
+  background: #fff;
+  padding: 0 12px;
+  color: #1f2937;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 22px;
+}
+
+.management-detail-body textarea,
+.management-console[data-console="agency"] .management-console-content[data-page-kind="detail"] textarea,
+.operator-workbench-v51 [data-workspace-depth="detail"] textarea,
+.zl-workspace-overlay-panel textarea {
+  width: 100%;
+  min-height: 96px;
+  resize: vertical;
+  border: 1px solid #d9e0e8;
+  border-radius: 9px;
+  background: #fff;
+  padding: 10px 12px;
+  color: #1f2937;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: var(--zl-detail-body-line-height);
+}
+
+.management-input:focus,
+.management-detail-body input:focus,
+.management-detail-body select:focus,
+.management-detail-body textarea:focus,
+.management-console[data-console="agency"] .management-console-content[data-page-kind="detail"] input:focus,
+.management-console[data-console="agency"] .management-console-content[data-page-kind="detail"] select:focus,
+.management-console[data-console="agency"] .management-console-content[data-page-kind="detail"] textarea:focus,
+.operator-workbench-v51 [data-workspace-depth="detail"] input:focus,
+.operator-workbench-v51 [data-workspace-depth="detail"] select:focus,
+.operator-workbench-v51 [data-workspace-depth="detail"] textarea:focus {
+  border-color: #8fb1ff;
+  outline: 0;
+  box-shadow: 0 0 0 3px rgb(36 107 253 / 10%);
+}
+
+.management-detail-toolbar {
+  display: flex;
+  min-height: 72px;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  border-bottom: 1px solid #e9edf2;
+  background: #fbfcfd;
+  padding: 14px var(--zl-detail-section-padding);
+}
+
+.management-inline-form {
+  border: 0;
+  border-top: 1px solid #e9edf2;
+  background: #fbfcfd;
+  padding: 20px var(--zl-detail-section-padding);
+}
+
+.management-detail-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 2px -24px -24px;
+  border-top: 1px solid #e9edf2;
+  background: #fbfcfd;
+  padding: 16px 24px;
+}
+
+/* Dialogs and drawers */
+.management-detail-dialog {
+  overflow: hidden;
+  border-radius: 18px;
+  box-shadow: 0 24px 64px rgb(15 23 42 / 18%);
+}
+
+.management-detail-dialog-header {
+  min-height: 76px;
+  border-bottom: 1px solid #e9edf2;
+  padding: 14px 20px 14px 24px;
+}
+
+.management-detail-dialog-header h2,
+.zl-workspace-overlay-panel > header h2 {
+  color: #1f2937;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 26px;
+}
+
+.zl-workspace-overlay-panel {
+  max-height: min(80vh, 760px);
+  border-radius: 18px;
+  background: #fff;
+}
+
+.zl-workspace-overlay-panel > header {
+  min-height: 68px;
+  align-items: center;
+  border-bottom: 1px solid #e9edf2;
+  padding: 14px 18px 14px 22px;
+}
+
+.zl-workspace-overlay-panel > header button {
+  width: auto;
+  min-width: 64px;
+  height: var(--zl-detail-control-height);
+  min-height: var(--zl-detail-control-height);
+  border: 1px solid #d9e0e8;
+  border-radius: 9px;
+  background: #fff;
+  padding: 0 12px;
+  color: #475467;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.zl-workspace-overlay-panel > div:last-child {
+  overflow-y: auto;
+}
+
+/* Data tables and master-detail layouts */
+.management-data-grid {
+  background: #fff;
+}
+
+.management-data-grid > * {
+  min-height: var(--zl-detail-row-height);
+}
+
+.management-data-grid > .hidden,
+.management-data-grid > [class*="bg-canvas"] {
+  min-height: 40px;
+  align-items: center;
+  background: #f8fafc;
+  color: #667085;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.management-data-grid > * + * {
+  border-top-color: #edf0f3;
+}
+
+.management-data-grid > *:hover:not([class*="bg-canvas"]),
+.management-customer-row:hover {
+  background: var(--zl-detail-hover-surface);
+}
+
+.management-customer-row {
+  min-height: 56px;
+  border-color: #edf0f3;
+  padding: 11px 16px;
+}
+
+.management-customer-row[data-active="true"] {
+  background: var(--zl-detail-selected-surface);
+  box-shadow: inset 3px 0 0 #246bfd;
+}
+
+.management-customer-row strong {
+  color: #1f2937;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.management-customer-row small {
+  color: #667085;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.management-split-workspace {
+  overflow: hidden;
+  gap: 0;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+}
+
+.management-split-workspace > * + * {
+  border-left: 1px solid #e9edf2;
+}
+
+.management-summary-strip {
+  min-height: 72px;
+  overflow: hidden;
+  gap: 0;
+  border: 0;
+  border-bottom: 1px solid #e9edf2;
+  border-radius: 0;
+  background: #fbfcfd;
+  box-shadow: none;
+}
+
+.management-summary-strip > div {
+  min-height: 72px;
+  border-left-color: #e9edf2;
+  padding: 12px 18px;
+}
+
+.management-summary-strip > div > p {
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.management-summary-strip > div > strong {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+/* Operator detail and low-frequency pages */
+.operator-workbench-v51 [data-workspace-depth="detail"] {
+  background: #fff;
+}
+
+.operator-workbench-v51 [data-workspace-depth="detail"] button,
+.operator-workbench-v51 [data-workspace-depth="detail"] summary {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.operator-workbench-v51 .operator-queue-filters button,
+.operator-workbench-v51 .operator-queue-pagination button,
+.operator-workbench-v51 .operator-operation-content .operator-secondary-button,
+.operator-workbench-v51 .operator-operation-content .operator-danger-button {
+  height: var(--zl-control-compact-height);
+  min-height: var(--zl-control-compact-height);
+}
+
+.operator-operation-content {
+  color: #344054;
+  font-size: 14px;
+  line-height: var(--zl-detail-body-line-height);
+}
+
+.operator-operation-content h2 {
+  color: #1f2937;
+  font-size: var(--zl-detail-section-title-size);
+  font-weight: 600;
+  line-height: 26px;
+}
+
+.operator-operation-content > section,
+.operator-operation-content > div {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.operator-task-focus {
+  gap: 0;
+  border-top: 1px solid #e9edf2;
+  border-bottom: 1px solid #e9edf2;
+  background: #fbfcfd;
+  padding: 0 24px;
+}
+
+.operator-task-focus > div,
+.operator-task-focus > dl {
+  min-height: 96px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 18px 0;
+}
+
+.operator-task-focus > * + * {
+  margin-left: 24px;
+  border-left: 1px solid #e9edf2;
+  padding-left: 24px;
+}
+
+.operator-more-details {
+  border-top: 1px solid #e9edf2;
+}
+
+.operator-more-details > summary {
+  min-height: var(--zl-detail-control-height);
+  padding: 9px 24px;
+  color: #475467;
+}
+
+/* Customer drawers and conversation details */
+.customer-service-layout[data-workspace-depth="customer"] {
+  color: #344054;
+}
+
+.customer-service-layout[data-workspace-depth="customer"] button {
+  height: var(--zl-detail-control-height);
+  min-height: var(--zl-detail-control-height);
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.customer-service-layout[data-workspace-depth="customer"] .customer-conversation-composer textarea {
+  min-height: 88px;
+  font-size: 14px;
+  line-height: var(--zl-detail-body-line-height);
+}
+
+.customer-service-layout[data-workspace-depth="customer"] .customer-conversation-messages {
+  padding: 20px clamp(16px, 3vw, 32px);
+}
+
+.zl-workspace-overlay-panel [role="list"] > *,
+.zl-workspace-overlay-panel [data-matter-id] {
+  min-height: var(--zl-detail-row-height);
+}
+
+@media (max-width: 1024px) {
+  .management-detail-body .grid > .management-panel + .management-panel,
+  .management-console[data-console="agency"] .management-console-content[data-page-kind="detail"] .grid > .management-panel + .management-panel {
+    border-top: 1px solid #e9edf2;
+    border-left: 0;
+  }
+
+  .management-split-workspace > * + * {
+    border-top: 1px solid #e9edf2;
+    border-left: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --zl-detail-section-padding: 16px;
+  }
+
+  .management-platform-workspace[data-page-kind="detail"] .management-console-content,
+  .management-console[data-console="agency"] .management-console-content[data-page-kind="detail"] {
+    padding: 12px 10px 28px;
+  }
+
+  .management-platform-workspace[data-page-kind="detail"] .management-workspace-metrics.management-metric-band {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .management-detail-body,
+  .management-console[data-console="agency"] .management-console-content[data-page-kind="detail"] > .management-workspace,
+  .management-console[data-console="agency"] .management-console-content[data-page-kind="detail"] > [data-testid],
+  .management-console[data-console="agency"] .management-console-content[data-page-kind="detail"] > section {
+    border-radius: 15px;
+  }
+
+  .management-button-primary,
+  .management-button-secondary,
+  .management-button-danger,
+  .workspace-secondary-navigation button,
+  .management-data-grid .management-button-primary,
+  .management-data-grid .management-button-secondary,
+  .management-data-grid .management-button-danger,
+  .management-section-action,
+  .zl-workspace-overlay-panel > header button {
+    height: var(--zl-control-touch-height);
+    min-height: var(--zl-control-touch-height);
+  }
+
+  .management-detail-form {
+    gap: 16px;
+    padding: 18px 16px;
+  }
+
+  .management-detail-actions {
+    margin: 0 -16px -18px;
+    padding: 14px 16px;
+  }
+
+  .management-detail-actions > button {
+    flex: 1 1 0;
+  }
+
+  .management-section-header {
+    min-height: 68px;
+    align-items: flex-start;
+  }
+
+  .settings-task-list > li {
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 10px 12px;
+    padding: 16px;
+  }
+
+  .settings-task-status {
+    grid-column: 2;
+  }
+
+  .settings-task-list > li > button:not(.platform-settings-choice) {
+    grid-column: 2;
+    width: 100%;
+  }
+
+  .platform-settings-choice {
+    grid-column: 2;
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding: 0;
+  }
+
+  .settings-choice-panel {
+    display: grid;
+    padding: 20px 16px;
+  }
+
+  .management-data-grid > * {
+    min-height: 60px;
+  }
+
+  .operator-task-focus {
+    display: block;
+    padding: 0 16px;
+  }
+
+  .operator-task-focus > * + * {
+    margin-left: 0;
+    border-top: 1px solid #e9edf2;
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .customer-service-layout[data-workspace-depth="customer"] button,
+  .zl-workspace-overlay-panel button {
+    height: var(--zl-control-touch-height);
+    min-height: var(--zl-control-touch-height);
+  }
+
+  .zl-workspace-overlay-panel {
+    max-height: 80vh;
+    border-radius: 18px 18px 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .management-detail-body *,
+  .management-console[data-console="agency"] .management-console-content[data-page-kind="detail"] *,
+  .operator-workbench-v51 [data-workspace-depth="detail"] *,
+  .customer-service-layout[data-workspace-depth="customer"] *,
+  .zl-workspace-overlay-panel * {
+    scroll-behavior: auto !important;
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}

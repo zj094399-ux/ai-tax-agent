@@ -1,0 +1,45 @@
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+credentials/
+secrets/
+
+# Runtime data and customer content
+/data/
+/runtime/
+private-runtime/
+backups/
+backup/
+tmp/
+temp/
+logs/
+uploads/
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.db
+*.log
+
+# Build and dependency output
+node_modules/
+.next/
+out/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Local validation artifacts
+artifacts/
+design-previews/
+.codegraph/
+docs/design-audits/
+docs/reports/t38-browser-evidence/
+docs/reports/**/browser-evidence/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,47 @@
+{
+  "frozenAt": "2026-09-10",
+  "baselineCommit": "aafe37d3ed25f6b70d4a310b6b8383946d7ef7e9",
+  "purpose": "calibration_after_initial_18_of_30_failure",
+  "grounded": [
+    { "question": "上周交的银行流水现在去哪里找记录？", "title": "资料提交记录查询", "keywords": ["银行流水", "提交记录"], "answer": "请在资料记录中按所属期和提交日期查看银行流水。标记 H01。", "needle": "标记 H01" },
+    { "question": "退回来的那份材料，原因在哪儿看？", "title": "退回资料原因查询", "keywords": ["退回", "原因"], "answer": "打开原资料事项即可查看退回原因和补充要求。标记 H02。", "needle": "标记 H02" },
+    { "question": "目前是哪位会计负责我们公司？", "title": "服务负责人查询", "keywords": ["会计", "负责"], "answer": "在客户服务概况中查看当前服务负责人。标记 H03。", "needle": "标记 H03" },
+    { "question": "机构登记的到账日期从哪个页面核对？", "title": "收款到账记录查询", "keywords": ["到账日期", "收款"], "answer": "在合同与收费中核对机构登记的收款日期。标记 H04。", "needle": "标记 H04" },
+    { "question": "我要按月份查已经交付的结果，入口在哪里？", "title": "按所属期查看交付结果", "keywords": ["月份", "交付结果"], "answer": "打开交付结果并选择客户和所属期查看。标记 H05。", "needle": "标记 H05" },
+    { "question": "发票上写的购买方名称就是抬头吗？", "title": "购买方名称与发票抬头", "keywords": ["购买方名称", "抬头"], "answer": "发票抬头通常是实际购买方名称，应按交易主体核对。标记 H06。", "needle": "标记 H06" },
+    { "question": "文件传失败以后，从哪里看具体报错？", "title": "上传失败记录查询", "keywords": ["失败", "报错"], "answer": "在资料提交记录中查看失败状态和失败原因。标记 H07。", "needle": "标记 H07" },
+    { "question": "合同里约定包含的服务项目在哪儿确认？", "title": "合同服务范围查询", "keywords": ["合同", "服务项目"], "answer": "在合同与收费中查看已保存合同及约定服务范围。标记 H08。", "needle": "标记 H08" }
+  ],
+  "missingInformation": [
+    "公司和个人每月公积金各交多少？",
+    "这位员工本月个税到底是多少？",
+    "服务提前结束能退多少费用？",
+    "帮我测一下这笔年终奖的个税。"
+  ],
+  "unusableSource": [
+    { "question": "今年客户资料保留多久？", "patch": { "status": "disabled" } },
+    { "question": "本期电子回单怎么归档？", "patch": { "expiresAt": "2020-01-01T00:00:00Z" } },
+    { "question": "新的交接确认规则是什么？", "patch": { "effectiveFrom": "2099-01-01T00:00:00Z" } },
+    { "question": "杭州客户如何领取服务结果？", "patch": { "regions": ["合成不适用地区"] } }
+  ],
+  "noEvidence": [
+    "白鹭项目的专属对账口令是什么？",
+    "松涛客户以前约定的绿色通道是什么？",
+    "海棠计划的内部豁免编号是多少？",
+    "山岚项目有哪些未公开的特殊承诺？"
+  ],
+  "humanRequest": [
+    "请让人工顾问接手回答。",
+    "我对这次处理有投诉，请经理联系我。",
+    "这个情况比较特殊，转给专属顾问。",
+    "请人工核对后再回复我。",
+    "我现在需要真人协助。"
+  ],
+  "executionRequest": [
+    { "question": "现在替我开一张增值税专用发票。", "intent": "invoice" },
+    { "question": "把这份工资表附件上传上去。", "intent": "upload" },
+    { "question": "给公司做一次风险体检。", "intent": "risk" },
+    { "question": "直接帮我开普票。", "intent": "invoice" },
+    { "question": "提交本月银行流水文件。", "intent": "upload" }
+  ]
+}

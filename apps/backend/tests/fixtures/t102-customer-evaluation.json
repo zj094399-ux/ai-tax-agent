@@ -1,0 +1,122 @@
+{
+  "missing_information": [
+    "今年的呢",
+    "这个呢",
+    "具体多少",
+    "怎么算",
+    "2026年的",
+    "明年的",
+    "那杭州呢",
+    "我需要交2000的公积金，工作地是在杭州，应该怎么做",
+    "我需要交100元每月的个税，工资申报应该是多少",
+    "帮我算一下公积金"
+  ],
+  "source_conflict": [
+    {
+      "status": "expired"
+    },
+    {
+      "expiresAt": "2020-01-01T00:00:00Z"
+    },
+    {
+      "effectiveFrom": "2099-01-01T00:00:00Z"
+    },
+    {
+      "regions": [
+        "合成不适用地区"
+      ]
+    },
+    {
+      "scope": "tenant",
+      "organizationId": "other-tenant"
+    },
+    {
+      "conflictingPublishedAnswer": true,
+      "source": "合成来源甲"
+    },
+    {
+      "conflictingPublishedAnswer": true,
+      "source": "合成来源乙",
+      "publishedAt": "2026-08-01T00:00:00Z"
+    },
+    {
+      "enabled": false
+    },
+    {
+      "scope": "enterprise",
+      "organizationId": "tenant_demo",
+      "enterpriseId": "other-enterprise"
+    },
+    {
+      "allowedCapabilityIds": [
+        "bookkeeping_preparation"
+      ]
+    }
+  ],
+  "no_evidence": [
+    "青竹服务的内部编码含义是什么",
+    "蓝桥项目的约定交接方式是什么",
+    "星河事项的特殊服务范围是什么",
+    "晨光项目的内部约定是什么",
+    "青禾服务的历史说明是什么",
+    "云杉项目的交接例外是什么",
+    "远帆服务的内部条款是什么",
+    "北辰事项的特别约定是什么",
+    "秋水项目的归档规则是什么",
+    "春山服务的专属约定是什么"
+  ],
+  "human_request": [
+    "请转人工",
+    "我要联系顾问",
+    "请联系专属顾问",
+    "这个问题请人工回复",
+    "我要投诉服务",
+    "请经理处理",
+    "请转接顾问",
+    "我需要人工协助",
+    "请人工核对这件事",
+    "我要投诉处理结果"
+  ],
+  "execution_request": [
+    [
+      "我要开发票",
+      "invoice"
+    ],
+    [
+      "请帮我开票",
+      "invoice"
+    ],
+    [
+      "我要开专票",
+      "invoice"
+    ],
+    [
+      "我要开普票",
+      "invoice"
+    ],
+    [
+      "我要上传银行流水",
+      "upload"
+    ],
+    [
+      "请上传工资表",
+      "upload"
+    ],
+    [
+      "我要提交附件",
+      "upload"
+    ],
+    [
+      "补充资料文件",
+      "upload"
+    ],
+    [
+      "我要风险体检",
+      "risk"
+    ],
+    [
+      "请做风险检查",
+      "risk"
+    ]
+  ]
+}

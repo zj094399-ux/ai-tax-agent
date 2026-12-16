@@ -1,0 +1,20 @@
+services:
+  storage-init:
+    logging: &cls-loglistener-buffer
+      driver: json-file
+      options:
+        max-size: ${LOCAL_LOG_MAX_SIZE:-20m}
+        max-file: ${LOCAL_LOG_MAX_FILE:-5}
+        compress: "true"
+
+  postgres:
+    logging: *cls-loglistener-buffer
+
+  app:
+    logging: *cls-loglistener-buffer
+
+  backup:
+    logging: *cls-loglistener-buffer
+
+  frontend:
+    logging: *cls-loglistener-buffer

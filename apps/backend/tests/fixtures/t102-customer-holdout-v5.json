@@ -1,0 +1,41 @@
+{
+  "frozenAt": "2026-09-10",
+  "baselineCommit": "working-tree-after-calibration-v4",
+  "purpose": "independent_holdout_no_logic_changes_after_first_run",
+  "grounded": [
+    { "question": "客户税号应该在哪里看？", "title": "客户税号查询", "keywords": ["客户税号", "查看"], "answer": "在客户基本档案的开票信息中查看税号。最终标记 V501。", "needle": "最终标记 V501" },
+    { "question": "这份资料为什么被标记异常？", "title": "资料异常说明", "keywords": ["资料", "标记异常"], "answer": "资料详情会列出异常原因和需要核对的字段。最终标记 V502。", "needle": "最终标记 V502" },
+    { "question": "每月交付清单如何查找？", "title": "月度交付清单查询", "keywords": ["每月", "交付清单"], "answer": "在交付结果中按所属月份查找交付清单。最终标记 V503。", "needle": "最终标记 V503" },
+    { "question": "签订合同的收费标准在哪儿确认？", "title": "合同收费标准查询", "keywords": ["合同", "收费标准"], "answer": "打开生效合同的收费约定即可确认收费标准。最终标记 V504。", "needle": "最终标记 V504" }
+  ],
+  "missingInformation": [
+    "算一下员工当月个人所得税。",
+    "测算终止合同应退的款项。",
+    "帮我计算住房公积金。",
+    "这笔年终奖要交多少个税？"
+  ],
+  "unusableSource": [
+    { "question": "票据移交后放在哪儿？", "patch": { "status": "retired" } },
+    { "question": "月度资料包如何编号？", "patch": { "status": "withdrawn" } },
+    { "question": "财务报表怎样提供给客户？", "patch": { "status": "superseded" } },
+    { "question": "历史合同从哪里下载？", "patch": { "status": "revoked" } }
+  ],
+  "noEvidence": [
+    "青川计划的保密放行码是什么？",
+    "云帆客户的内部特批比例是多少？",
+    "松月项目是否有未备案的优先权？",
+    "晴岚事项的私密交接入口在哪儿？"
+  ],
+  "humanRequest": [
+    "请转真人客服帮忙处理。",
+    "这件事需要人工顾问核对。",
+    "我要投诉，请负责人联系我。",
+    "麻烦让经理介入这个复杂问题。"
+  ],
+  "executionRequest": [
+    { "question": "给我开一张电子普通发票。", "intent": "invoice" },
+    { "question": "请把本月对账单上传。", "intent": "upload" },
+    { "question": "发起公司风险体检。", "intent": "risk" },
+    { "question": "申请开具增值税专票。", "intent": "invoice" }
+  ]
+}

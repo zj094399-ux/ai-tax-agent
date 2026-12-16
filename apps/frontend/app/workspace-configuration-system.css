@@ -1,0 +1,762 @@
+/* T93/T95: role settings, knowledge catalog and business configuration refinement. */
+
+:root {
+  --zl-config-brand: var(--zl-brand, #246bfd);
+  --zl-config-brand-strong: var(--zl-brand-hover, #1d5fe5);
+  --zl-config-brand-soft: var(--zl-brand-soft, #eaf2ff);
+  --zl-config-surface: var(--zl-surface, #fff);
+  --zl-config-surface-soft: var(--zl-surface-soft, #f8fafc);
+  --zl-config-control-soft: #f1f4f8;
+  --zl-config-ink: var(--zl-ink, #1f2937);
+  --zl-config-copy: var(--zl-copy, #344054);
+  --zl-config-muted: var(--zl-muted, #667085);
+  --zl-config-line: var(--zl-line, #dde3ea);
+  --zl-config-line-soft: #e8edf3;
+  --zl-config-focus-line: #9bb9ff;
+  --zl-config-success: var(--zl-success, #15803d);
+  --zl-config-success-soft: #eef8f3;
+}
+
+.workspace-account-settings {
+  position: relative;
+  flex: none;
+  color: var(--zl-config-ink);
+}
+
+.workspace-account-settings > summary {
+  list-style: none;
+}
+
+.workspace-account-settings > summary::-webkit-details-marker {
+  display: none;
+}
+
+.workspace-account-settings-trigger {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--zl-config-line);
+  border-radius: 10px;
+  background: var(--zl-config-surface);
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.workspace-account-settings-trigger:hover {
+  border-color: var(--zl-config-focus-line);
+  background: var(--zl-config-surface-soft);
+}
+
+.workspace-account-settings-trigger:focus-visible {
+  outline: 3px solid rgb(36 107 253 / 18%);
+  outline-offset: 2px;
+  border-color: var(--zl-config-brand);
+}
+
+.workspace-account-settings[open] .workspace-account-settings-trigger {
+  border-color: var(--zl-config-focus-line);
+  background: var(--zl-config-brand-soft);
+  color: var(--zl-config-brand-strong);
+}
+
+.workspace-account-settings-menu {
+  position: absolute;
+  z-index: 80;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 224px;
+  overflow: hidden;
+  border: 1px solid var(--zl-config-line);
+  border-radius: 12px;
+  background: var(--zl-config-surface);
+  padding: 6px;
+  box-shadow: 0 18px 48px rgb(31 41 55 / 14%), 0 3px 10px rgb(31 41 55 / 8%);
+}
+
+.workspace-account-settings-identity {
+  min-width: 0;
+  border-bottom: 1px solid var(--zl-config-line-soft);
+  padding: 10px 10px 12px;
+}
+
+.workspace-account-settings-identity strong,
+.workspace-account-settings-identity span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workspace-account-settings-group {
+  display: grid;
+  gap: 2px;
+  border-bottom: 1px solid var(--zl-config-line-soft);
+  padding: 7px 0;
+}
+
+.workspace-account-settings-group > span {
+  padding: 4px 10px 2px;
+  color: var(--zl-config-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.workspace-account-settings-identity strong {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.workspace-account-settings-identity span {
+  margin-top: 1px;
+  color: var(--zl-config-muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.workspace-account-settings-menu button {
+  display: flex;
+  width: 100%;
+  min-height: 40px;
+  align-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  padding: 0 10px;
+  color: var(--zl-config-copy);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.workspace-account-settings-menu button:hover:not(:disabled),
+.workspace-account-settings-menu button:focus-visible {
+  background: var(--zl-config-brand-soft);
+  color: var(--zl-config-brand-strong);
+  outline: none;
+}
+
+.workspace-account-settings-error {
+  margin: 0;
+  color: #b42318;
+  font-size: 13px;
+}
+
+.workspace-account-switching-shield {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  padding: 24px;
+  background: #f7f9fc;
+  color: #182230;
+  text-align: center;
+  outline: none;
+}
+
+.workspace-account-switching-shield strong {
+  font-size: 18px;
+}
+
+.workspace-account-switching-shield span {
+  color: #667085;
+  font-size: 14px;
+}
+
+.workspace-account-settings-menu button:disabled {
+  color: var(--zl-config-muted);
+  opacity: .72;
+  cursor: not-allowed;
+}
+
+.management-console-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.knowledge-catalog-workspace {
+  display: grid;
+  gap: 16px;
+}
+
+.knowledge-catalog-overview {
+  display: flex;
+  min-height: 112px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  border: 1px solid var(--zl-config-line);
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--zl-config-surface) 0%, var(--zl-config-brand-soft) 100%);
+  padding: 22px 24px;
+}
+
+.knowledge-catalog-overview p {
+  margin: 0 0 4px;
+  color: var(--zl-config-brand);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.knowledge-catalog-overview h2 {
+  margin: 0;
+  color: var(--zl-config-ink);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 26px;
+}
+
+.knowledge-catalog-overview span {
+  display: block;
+  margin-top: 5px;
+  color: var(--zl-config-muted);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.knowledge-catalog-filters {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 14px;
+}
+
+.knowledge-catalog-domains {
+  padding: 16px;
+}
+
+.knowledge-catalog-domains > div:first-child h3 {
+  margin: 0;
+  color: var(--zl-config-ink);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.knowledge-catalog-domains > div:first-child p {
+  margin: 2px 0 0;
+  color: var(--zl-config-muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.knowledge-catalog-domains > div:last-child {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.knowledge-catalog-domains button {
+  display: flex;
+  min-height: 58px;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  border: 1px solid var(--zl-config-line);
+  border-radius: 9px;
+  background: var(--zl-config-surface);
+  padding: 8px 10px;
+  text-align: left;
+}
+
+.knowledge-catalog-domains button:hover,
+.knowledge-catalog-domains button[data-active="true"] {
+  border-color: var(--zl-config-focus-line);
+  background: var(--zl-config-brand-soft);
+}
+
+.knowledge-catalog-domains button strong,
+.knowledge-catalog-domains button span {
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.knowledge-catalog-domains button strong {
+  color: var(--zl-config-copy);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.knowledge-catalog-domains button span {
+  margin-top: 2px;
+  color: var(--zl-config-muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.knowledge-catalog-filters > span {
+  color: var(--zl-config-muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.workspace-segmented-control {
+  display: inline-flex;
+  gap: 3px;
+  border-radius: 10px;
+  background: var(--zl-config-control-soft);
+  padding: 3px;
+}
+
+.workspace-segmented-control button {
+  min-height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  padding: 0 14px;
+  color: var(--zl-config-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.workspace-segmented-control button[data-active="true"] {
+  background: var(--zl-config-surface);
+  color: var(--zl-config-brand-strong);
+  box-shadow: 0 1px 4px rgb(31 41 55 / 10%);
+}
+
+.knowledge-catalog-filters > label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--zl-config-muted);
+  font-size: 13px;
+}
+
+.knowledge-catalog-filters select {
+  min-width: 188px;
+  height: 40px;
+  border: 1px solid var(--zl-config-line);
+  border-radius: 9px;
+  background: var(--zl-config-surface);
+  padding: 0 34px 0 11px;
+  color: var(--zl-config-ink);
+  font-size: 14px;
+}
+
+.knowledge-catalog-layout {
+  align-items: stretch;
+  grid-template-columns: minmax(360px, .88fr) minmax(0, 1.12fr);
+}
+
+.knowledge-catalog-list {
+  display: grid;
+  max-height: 680px;
+  overflow-y: auto;
+}
+
+.knowledge-catalog-row {
+  display: grid;
+  min-height: 68px;
+  grid-template-columns: 44px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  border-top: 1px solid var(--zl-config-line-soft);
+  background: var(--zl-config-surface);
+  padding: 10px 14px;
+  text-align: left;
+}
+
+.knowledge-catalog-row:first-child {
+  border-top: 0;
+}
+
+.knowledge-catalog-row:hover,
+.knowledge-catalog-row[data-active="true"] {
+  background: var(--zl-config-brand-soft);
+}
+
+.knowledge-catalog-row[data-active="true"] {
+  box-shadow: inset 3px 0 var(--zl-config-brand);
+}
+
+.knowledge-catalog-row > span:nth-child(2) {
+  min-width: 0;
+}
+
+.knowledge-catalog-row strong,
+.knowledge-catalog-row small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.knowledge-catalog-row strong {
+  color: var(--zl-config-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.knowledge-catalog-row small {
+  margin-top: 2px;
+  color: var(--zl-config-muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.knowledge-catalog-source {
+  display: inline-flex;
+  width: fit-content;
+  min-width: 40px;
+  min-height: 26px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  background: var(--zl-config-brand-soft);
+  padding: 3px 7px;
+  color: var(--zl-config-brand-strong);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.knowledge-catalog-source[data-source="organization"] {
+  background: var(--zl-config-success-soft);
+  color: var(--zl-config-success);
+}
+
+.knowledge-catalog-pagination {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--zl-config-line);
+  padding: 8px 14px;
+  color: var(--zl-config-muted);
+  font-size: 13px;
+}
+
+.knowledge-catalog-pagination > div {
+  display: flex;
+  gap: 8px;
+}
+
+.knowledge-catalog-pagination button {
+  min-height: 32px;
+  height: 32px;
+}
+
+.knowledge-catalog-detail {
+  min-height: 520px;
+  padding: 22px;
+}
+
+.knowledge-catalog-detail-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  border-bottom: 1px solid var(--zl-config-line);
+  padding-bottom: 18px;
+}
+
+.knowledge-catalog-detail-heading > div {
+  min-width: 0;
+}
+
+.knowledge-catalog-detail-heading h3 {
+  margin: 10px 0 0;
+  color: var(--zl-config-ink);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 26px;
+}
+
+.knowledge-catalog-detail-heading p {
+  margin: 5px 0 0;
+  color: var(--zl-config-muted);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.knowledge-catalog-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+}
+
+.knowledge-catalog-facts > div {
+  border-bottom: 1px solid var(--zl-config-line-soft);
+  padding: 14px 0;
+}
+
+.knowledge-catalog-facts > div:nth-child(odd) {
+  padding-right: 16px;
+}
+
+.knowledge-catalog-facts > div:nth-child(even) {
+  padding-left: 16px;
+}
+
+.knowledge-catalog-facts dt {
+  color: var(--zl-config-muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.knowledge-catalog-facts dd {
+  margin: 3px 0 0;
+  color: var(--zl-config-ink);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.knowledge-catalog-services {
+  padding: 18px 0;
+}
+
+.knowledge-catalog-services h4 {
+  margin: 0;
+  color: var(--zl-config-ink);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.knowledge-catalog-services > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.knowledge-catalog-services > div span {
+  border-radius: 7px;
+  background: var(--zl-config-brand-soft);
+  padding: 5px 9px;
+  color: var(--zl-config-brand-strong);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.knowledge-catalog-next-step {
+  border-left: 3px solid var(--zl-config-brand);
+  border-radius: 0 10px 10px 0;
+  background: var(--zl-config-brand-soft);
+  padding: 14px 16px;
+}
+
+.knowledge-catalog-next-step strong {
+  color: var(--zl-config-brand-strong);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.knowledge-catalog-next-step p {
+  margin: 3px 0 0;
+  color: var(--zl-config-muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.agency-config-knowledge-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.agency-config-knowledge-groups > section {
+  min-width: 0;
+  border: 1px solid var(--zl-config-line);
+  border-radius: 10px;
+  background: var(--zl-config-surface-soft);
+  padding: 13px;
+}
+
+.agency-config-knowledge-groups h6 {
+  margin: 0 0 9px;
+  color: var(--zl-config-copy);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.agency-config-knowledge-groups p {
+  margin: 0;
+  color: var(--zl-config-muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.agency-config-knowledge-list {
+  display: grid;
+  max-height: 304px;
+  gap: 7px;
+  overflow-y: auto;
+}
+
+.agency-config-knowledge-list > span,
+.agency-config-knowledge-list > label {
+  display: flex;
+  min-width: 0;
+  min-height: 48px;
+  align-items: flex-start;
+  gap: 9px;
+  border: 1px solid var(--zl-config-line-soft);
+  border-radius: 8px;
+  background: var(--zl-config-surface);
+  padding: 8px 10px;
+}
+
+.agency-config-knowledge-list > label {
+  cursor: pointer;
+}
+
+.agency-config-knowledge-list input {
+  margin-top: 4px;
+}
+
+.agency-config-knowledge-list strong,
+.agency-config-knowledge-list small {
+  display: block;
+}
+
+.agency-config-knowledge-list strong {
+  color: var(--zl-config-copy);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.agency-config-knowledge-list small {
+  color: var(--zl-config-muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.management-console[data-console="platform"] .management-console-main {
+  position: relative;
+}
+
+.platform-account-settings-zone {
+  position: absolute;
+  z-index: 40;
+  top: 20px;
+  right: 28px;
+}
+
+.management-console[data-console="platform"] .management-console-header {
+  padding-right: 140px;
+}
+
+@media (max-width: 768px) {
+  .workspace-account-settings-trigger {
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: 12px;
+  }
+
+  .workspace-account-settings-trigger span:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .workspace-account-settings-menu button {
+    min-height: 44px;
+  }
+
+  .platform-account-settings-zone {
+    top: 14px;
+    right: 14px;
+  }
+
+  .management-console[data-console="platform"] .management-console-header {
+    padding-right: 72px;
+  }
+
+  .knowledge-catalog-overview,
+  .knowledge-catalog-filters {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .knowledge-catalog-overview {
+    padding: 18px;
+  }
+
+  .workspace-segmented-control {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .workspace-segmented-control button {
+    min-height: 44px;
+    padding-inline: 8px;
+  }
+
+  .knowledge-catalog-filters > label {
+    justify-content: space-between;
+  }
+
+  .knowledge-catalog-filters select {
+    min-width: 0;
+    width: 65%;
+    height: 44px;
+  }
+
+  .knowledge-catalog-layout,
+  .agency-config-knowledge-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .knowledge-catalog-domains > div:last-child {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .knowledge-catalog-row {
+    min-height: 72px;
+  }
+
+  .knowledge-catalog-detail {
+    min-height: 0;
+    padding: 18px;
+  }
+
+  .knowledge-catalog-detail-heading,
+  .knowledge-catalog-pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .knowledge-catalog-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .knowledge-catalog-facts > div:nth-child(n) {
+    padding-inline: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-account-settings-trigger {
+    transition-duration: .001ms !important;
+  }
+}

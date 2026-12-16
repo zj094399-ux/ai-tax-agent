@@ -1,0 +1,313 @@
+name: ${COMPOSE_PROJECT_NAME:-zhangling-production}
+
+x-central-logging: &central-logging
+  driver: ${DOCKER_LOGGING_DRIVER:-local}
+
+services:
+  storage-init:
+    image: alpine:3.22
+    user: "0:0"
+    command:
+      - sh
+      - -c
+      - mkdir -p /app/backups/postgres /wal-archive && chown -R 1000:1000 /app/backups && chown -R 999:999 /wal-archive
+    volumes:
+      - ${BACKUP_HOST_PATH:?BACKUP_HOST_PATH is required}:/app/backups
+      - ${WAL_ARCHIVE_HOST_PATH:?WAL_ARCHIVE_HOST_PATH is required}:/wal-archive
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+    restart: "no"
+    logging: *central-logging
+
+  postgres:
+    image: pgvector/pgvector:pg17
+    mem_limit: 1g
+    depends_on:
+      storage-init:
+        condition: service_completed_successfully
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is required}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    command:
+      - postgres
+      - -c
+      - wal_level=replica
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_timeout=900s
+      - -c
+      - archive_command=test ! -f /var/lib/postgresql/wal-archive/%f && cp %p /var/lib/postgresql/wal-archive/%f
+    ports:
+      - "${POSTGRES_PORT:-127.0.0.1:5432}:5432"
+    volumes:
+      - zhangling-postgres-data:/var/lib/postgresql/data
+      - ${WAL_ARCHIVE_HOST_PATH:?WAL_ARCHIVE_HOST_PATH is required}:/var/lib/postgresql/wal-archive
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""
+      interval: 10s
+      timeout: 5s
+      start_period: 10s
+      retries: 5
+    restart: unless-stopped
+    logging: *central-logging
+
+  app:
+    image: ${BACKEND_IMAGE:-zhangling-ai}
+    build:
+      context: ../..
+      dockerfile: apps/backend/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      UV_THREADPOOL_SIZE: ${UV_THREADPOOL_SIZE:-8}
+      PRODUCTION_READINESS_REQUIRED: ${PRODUCTION_READINESS_REQUIRED:-true}
+      ZHANGLING_DEPLOYMENT_TARGET: ${ZHANGLING_DEPLOYMENT_TARGET:-hongkong-gray}
+      EXTERNAL_CAPABILITY_POLICY: ${EXTERNAL_CAPABILITY_POLICY:-strict}
+      PRODUCTION_CAPACITY_PROFILE: ${PRODUCTION_CAPACITY_PROFILE:-limited_2vcpu}
+      HTTP_ADMISSION_TOTAL_ACTIVE: ${HTTP_ADMISSION_TOTAL_ACTIVE:-10}
+      HTTP_ADMISSION_STANDARD_ACTIVE: ${HTTP_ADMISSION_STANDARD_ACTIVE:-8}
+      HTTP_ADMISSION_QUEUE_MAX: ${HTTP_ADMISSION_QUEUE_MAX:-20}
+      HTTP_ADMISSION_QUEUE_TIMEOUT_MS: ${HTTP_ADMISSION_QUEUE_TIMEOUT_MS:-3000}
+      HTTP_ADMISSION_RETRY_AFTER_SECONDS: ${HTTP_ADMISSION_RETRY_AFTER_SECONDS:-5}
+      LAUNCH_MAX_ORGANIZATIONS: ${LAUNCH_MAX_ORGANIZATIONS:-5}
+      LAUNCH_MAX_CUSTOMER_ACCOUNTS_PER_ORG: ${LAUNCH_MAX_CUSTOMER_ACCOUNTS_PER_ORG:-100}
+      LAUNCH_MAX_FINANCE_USERS_PER_ORG: ${LAUNCH_MAX_FINANCE_USERS_PER_ORG:-5}
+      REAL_ATTACHMENT_UPLOAD_ENABLED: ${REAL_ATTACHMENT_UPLOAD_ENABLED:-false}
+      CAPACITY_SYNTHETIC_VALIDATION: ${CAPACITY_SYNTHETIC_VALIDATION:-false}
+      CAPACITY_SYNTHETIC_TOKEN: ${CAPACITY_SYNTHETIC_TOKEN:-}
+      HOST: 0.0.0.0
+      PORT: 3001
+      STORAGE_DRIVER: postgres
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is required}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_POOL_MAX: ${POSTGRES_POOL_MAX:-5}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?ENCRYPTION_KEY is required}
+      TOKEN_SECRET: ${TOKEN_SECRET:?TOKEN_SECRET is required}
+      RESET_INITIAL_PASSWORDS_ON_STARTUP: ${RESET_INITIAL_PASSWORDS_ON_STARTUP:-false}
+      MFA_ENFORCEMENT_REQUIRED: ${MFA_ENFORCEMENT_REQUIRED:-true}
+      CUSTOMER_INITIAL_PASSWORD: ${CUSTOMER_INITIAL_PASSWORD:?CUSTOMER_INITIAL_PASSWORD is required}
+      SERVICE_INITIAL_PASSWORD: ${SERVICE_INITIAL_PASSWORD:?SERVICE_INITIAL_PASSWORD is required}
+      ADMIN_INITIAL_PASSWORD: ${ADMIN_INITIAL_PASSWORD:?ADMIN_INITIAL_PASSWORD is required}
+      PLATFORM_ADMIN_USERNAME: ${PLATFORM_ADMIN_USERNAME:?PLATFORM_ADMIN_USERNAME is required}
+      PLATFORM_ADMIN_INITIAL_PASSWORD: ${PLATFORM_ADMIN_INITIAL_PASSWORD:?PLATFORM_ADMIN_INITIAL_PASSWORD is required}
+      MODEL_PROVIDER: ${MODEL_PROVIDER:-disabled}
+      MODEL_GATEWAY_ENABLED: ${MODEL_GATEWAY_ENABLED:-false}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-v4-flash}
+      MODEL_GATEWAY_TIMEOUT_MS: ${MODEL_GATEWAY_TIMEOUT_MS:-6000}
+      MODEL_PROBE_TIMEOUT_MS: ${MODEL_PROBE_TIMEOUT_MS:-15000}
+      MODEL_PROVIDER_PRODUCTION_VALIDATED: ${MODEL_PROVIDER_PRODUCTION_VALIDATED:-false}
+      MODEL_PROVIDER_VALIDATION_EVIDENCE_ID: ${MODEL_PROVIDER_VALIDATION_EVIDENCE_ID:-}
+      BOCHA_SEARCH_API_KEY: ${BOCHA_SEARCH_API_KEY:-}
+      BOCHA_SEARCH_API_URL: ${BOCHA_SEARCH_API_URL:-https://api.bochaai.com/v1/web-search}
+      BOCHA_SEARCH_FRESHNESS: ${BOCHA_SEARCH_FRESHNESS:-oneYear}
+      SEARCH_API_URL: ${SEARCH_API_URL:-}
+      SEARCH_API_METHOD: ${SEARCH_API_METHOD:-POST}
+      SEARCH_API_KEY: ${SEARCH_API_KEY:-}
+      SEARCH_API_KEY_HEADER: ${SEARCH_API_KEY_HEADER:-Authorization}
+      SEARCH_API_TIMEOUT_MS: ${SEARCH_API_TIMEOUT_MS:-8000}
+      SEARCH_EXECUTION_ENABLED: ${SEARCH_EXECUTION_ENABLED:-false}
+      SEARCH_PROVIDER_PRODUCTION_VALIDATED: ${SEARCH_PROVIDER_PRODUCTION_VALIDATED:-false}
+      SEARCH_PROVIDER_VALIDATION_EVIDENCE_ID: ${SEARCH_PROVIDER_VALIDATION_EVIDENCE_ID:-}
+      OCR_PROVIDER: ${OCR_PROVIDER:-disabled}
+      OCR_ENDPOINT: ${OCR_ENDPOINT:-}
+      OCR_API_KEY: ${OCR_API_KEY:-}
+      TENCENT_OCR_SECRET_ID: ${TENCENT_OCR_SECRET_ID:-}
+      TENCENT_OCR_SECRET_KEY: ${TENCENT_OCR_SECRET_KEY:-}
+      TENCENT_OCR_REGION: ${TENCENT_OCR_REGION:-ap-guangzhou}
+      TENCENT_OCR_ENDPOINT: ${TENCENT_OCR_ENDPOINT:-ocr.tencentcloudapi.com}
+      OCR_PROVIDER_TIMEOUT_MS: ${OCR_PROVIDER_TIMEOUT_MS:-5000}
+      OCR_PROVIDER_MAX_RETRIES: ${OCR_PROVIDER_MAX_RETRIES:-1}
+      OCR_PROVIDER_PRODUCTION_VALIDATED: ${OCR_PROVIDER_PRODUCTION_VALIDATED:-false}
+      OCR_PROVIDER_VALIDATION_EVIDENCE_ID: ${OCR_PROVIDER_VALIDATION_EVIDENCE_ID:-}
+      ATTACHMENT_STORAGE_PROVIDER: ${ATTACHMENT_STORAGE_PROVIDER:-local_filesystem}
+      OBJECT_STORAGE_ENDPOINT: ${OBJECT_STORAGE_ENDPOINT:-}
+      OBJECT_STORAGE_BUCKET: ${OBJECT_STORAGE_BUCKET:-}
+      OBJECT_STORAGE_REGION: ${OBJECT_STORAGE_REGION:-}
+      P3_SECRET_ROOT: /run/secrets
+      OBJECT_STORAGE_CREDENTIAL_REF: ${OBJECT_STORAGE_CREDENTIAL_REF:-file:object-storage-credentials}
+      ATTACHMENT_DOWNLOAD_SIGNING_KEY_REF: ${ATTACHMENT_DOWNLOAD_SIGNING_KEY_REF:-file:attachment-download-signing-key}
+      OBJECT_STORAGE_PROVIDER_TIMEOUT_MS: ${OBJECT_STORAGE_PROVIDER_TIMEOUT_MS:-10000}
+      OBJECT_STORAGE_PROVIDER_MAX_RETRIES: ${OBJECT_STORAGE_PROVIDER_MAX_RETRIES:-0}
+      OBJECT_STORAGE_PROVIDER_PRODUCTION_VALIDATED: ${OBJECT_STORAGE_PROVIDER_PRODUCTION_VALIDATED:-false}
+      OBJECT_STORAGE_PROVIDER_VALIDATION_EVIDENCE_ID: ${OBJECT_STORAGE_PROVIDER_VALIDATION_EVIDENCE_ID:-}
+      ATTACHMENT_SECURITY_SCAN_ENABLED: ${ATTACHMENT_SECURITY_SCAN_ENABLED:-false}
+      ATTACHMENT_SECURITY_SCAN_PROVIDER: ${ATTACHMENT_SECURITY_SCAN_PROVIDER:-disabled}
+      ATTACHMENT_SECURITY_SCAN_TIMEOUT_MS: ${ATTACHMENT_SECURITY_SCAN_TIMEOUT_MS:-10000}
+      ATTACHMENT_SECURITY_SCAN_MAX_RETRIES: ${ATTACHMENT_SECURITY_SCAN_MAX_RETRIES:-0}
+      ATTACHMENT_SECURITY_SCAN_PROVIDER_PRODUCTION_VALIDATED: ${ATTACHMENT_SECURITY_SCAN_PROVIDER_PRODUCTION_VALIDATED:-false}
+      ATTACHMENT_SECURITY_SCAN_PROVIDER_VALIDATION_EVIDENCE_ID: ${ATTACHMENT_SECURITY_SCAN_PROVIDER_VALIDATION_EVIDENCE_ID:-}
+      ATTACHMENT_SECURITY_SCAN_PROVIDER_VALIDATION_EVIDENCE_REF: ${ATTACHMENT_SECURITY_SCAN_PROVIDER_VALIDATION_EVIDENCE_REF:-}
+      CLAMAV_SOCKET_PATH: ${CLAMAV_SOCKET_PATH:-}
+      CLAMAV_SOCKET_GID: ${CLAMAV_SOCKET_GID:-}
+      CLAMAV_HOST: ${CLAMAV_HOST:-}
+      CLAMAV_PORT: ${CLAMAV_PORT:-}
+      CLAMAV_SOCKET_TIMEOUT_MS: ${CLAMAV_SOCKET_TIMEOUT_MS:-8000}
+      CLAMAV_MAX_STREAM_BYTES: ${CLAMAV_MAX_STREAM_BYTES:-1048576}
+      T77_SECRET_CONTAINER_GID: ${T77_SECRET_CONTAINER_GID:?T77_SECRET_CONTAINER_GID is required}
+      T77_RELEASE_NONCE: ${T77_RELEASE_NONCE:-}
+      T77_COMMIT_SHA: ${T77_COMMIT_SHA:-}
+      T77_WORKFLOW_RUN_ID: ${T77_WORKFLOW_RUN_ID:-}
+      T77_WORKFLOW_RUN_ATTEMPT: ${T77_WORKFLOW_RUN_ATTEMPT:-}
+      T77_RELEASE_ENVIRONMENT: ${T77_RELEASE_ENVIRONMENT:-}
+      T77_EXPECTED_TARGET_HOST_SHA256: ${T77_EXPECTED_TARGET_HOST_SHA256:-}
+      T77_RUNTIME_ATTESTATION_REF: ${T77_RUNTIME_ATTESTATION_REF:-file:t77-runtime-attestation.json}
+      WECOM_CALLBACK_TOKEN: ${WECOM_CALLBACK_TOKEN:-}
+      WECOM_CALLBACK_ENCODING_AES_KEY: ${WECOM_CALLBACK_ENCODING_AES_KEY:-}
+      WECOM_CORP_TENANT_MAP: ${WECOM_CORP_TENANT_MAP:-}
+      WECOM_GROUP_COMPANY_MAP: ${WECOM_GROUP_COMPANY_MAP:-}
+      FEISHU_VERIFICATION_TOKEN: ${FEISHU_VERIFICATION_TOKEN:-}
+      FEISHU_ENCRYPT_KEY: ${FEISHU_ENCRYPT_KEY:-}
+      DINGTALK_CALLBACK_SECRET: ${DINGTALK_CALLBACK_SECRET:-}
+      ENTERPRISE_MESSAGING_PROVIDER_PRODUCTION_VALIDATED: ${ENTERPRISE_MESSAGING_PROVIDER_PRODUCTION_VALIDATED:-false}
+      ENTERPRISE_MESSAGING_PROVIDER_VALIDATION_EVIDENCE_ID: ${ENTERPRISE_MESSAGING_PROVIDER_VALIDATION_EVIDENCE_ID:-}
+      API_EXECUTION_ENABLED: "false"
+      PROVIDER_EXECUTION_ENV: sandbox
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      PUBLIC_APP_URL: ${PUBLIC_APP_URL:-}
+      TRUSTED_WEB_ORIGINS: ${TRUSTED_WEB_ORIGINS:?TRUSTED_WEB_ORIGINS is required}
+      AUDIT_RETENTION_DAYS: ${AUDIT_RETENTION_DAYS:-2555}
+      LOG_RETENTION_DAYS: ${LOG_RETENTION_DAYS:-90}
+      DOCKER_LOGGING_DRIVER: ${DOCKER_LOGGING_DRIVER:-local}
+      CENTRAL_LOGGING_PROVIDER: ${CENTRAL_LOGGING_PROVIDER:-disabled}
+      CENTRAL_LOGGING_PROVIDER_PRODUCTION_VALIDATED: ${CENTRAL_LOGGING_PROVIDER_PRODUCTION_VALIDATED:-false}
+      CENTRAL_LOGGING_PROVIDER_VALIDATION_EVIDENCE_ID: ${CENTRAL_LOGGING_PROVIDER_VALIDATION_EVIDENCE_ID:-}
+      CLS_REGION: ${CLS_REGION:-}
+      CLS_LOGSET_ID: ${CLS_LOGSET_ID:-}
+      CLS_TOPIC_ID: ${CLS_TOPIC_ID:-}
+      CLS_MACHINE_GROUP_ID: ${CLS_MACHINE_GROUP_ID:-}
+      CLS_COLLECTION_CONFIG_ID: ${CLS_COLLECTION_CONFIG_ID:-}
+      SECRET_ROTATION_DAYS: ${SECRET_ROTATION_DAYS:-90}
+      ALERT_PROVIDER: ${ALERT_PROVIDER:-disabled}
+      ALERT_WEBHOOK_URL_REF: ${ALERT_WEBHOOK_URL_REF:-file:alert-webhook-url}
+      ALERT_WEBHOOK_APPROVED_HOSTNAMES: ${ALERT_WEBHOOK_APPROVED_HOSTNAMES:-}
+      ALERT_PROVIDER_TIMEOUT_MS: ${ALERT_PROVIDER_TIMEOUT_MS:-3000}
+      ALERT_PROVIDER_MAX_RETRIES: ${ALERT_PROVIDER_MAX_RETRIES:-1}
+      ALERT_PROVIDER_PRODUCTION_VALIDATED: ${ALERT_PROVIDER_PRODUCTION_VALIDATED:-false}
+      ALERT_PROVIDER_VALIDATION_EVIDENCE_ID: ${ALERT_PROVIDER_VALIDATION_EVIDENCE_ID:-}
+      ALERT_API_TIMEOUT_THRESHOLD: ${ALERT_API_TIMEOUT_THRESHOLD:-5}
+      ALERT_DB_POOL_THRESHOLD: ${ALERT_DB_POOL_THRESHOLD:-1}
+      ALERT_DATABASE_ERROR_THRESHOLD: ${ALERT_DATABASE_ERROR_THRESHOLD:-1}
+      ALERT_AI_ERROR_THRESHOLD: ${ALERT_AI_ERROR_THRESHOLD:-3}
+      ALERT_QUEUE_BACKLOG_THRESHOLD: ${ALERT_QUEUE_BACKLOG_THRESHOLD:-20}
+      BACKUP_DIR: /app/backups/postgres
+      BACKUP_ENCRYPTION_KEY: ${BACKUP_ENCRYPTION_KEY:?BACKUP_ENCRYPTION_KEY is required}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
+      BACKUP_RPO_MINUTES: ${BACKUP_RPO_MINUTES:-15}
+      BACKUP_MIN_FREE_BYTES: ${BACKUP_MIN_FREE_BYTES:-1073741824}
+    ports:
+      - "${APP_PORT:-127.0.0.1:3001}:3001"
+    volumes:
+      - ${BACKUP_HOST_PATH:?BACKUP_HOST_PATH is required}:/app/backups
+      - ${LOCAL_LOG_PATH:-./logs}:/app/logs
+      - type: bind
+        source: ${T77_SECRET_HOST_PATH:-/tmp/zhangling-disabled-secrets}
+        target: /run/secrets
+        read_only: true
+    group_add:
+      - "${T77_SECRET_CONTAINER_GID:?T77_SECRET_CONTAINER_GID is required}"
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:'+(process.env.PORT||3001)+'/health/ready').then(async r=>{const b=await r.json();process.exit(r.ok&&b.status==='ready'?0:1)}).catch(()=>process.exit(1))"
+      interval: 15s
+      timeout: 3s
+      start_period: 10s
+      retries: 3
+    restart: unless-stopped
+    logging: *central-logging
+
+  backup:
+    image: ${BACKEND_IMAGE:-zhangling-ai}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      STORAGE_DRIVER: postgres
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is required}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      BACKUP_DIR: /app/backups/postgres
+      BACKUP_ENCRYPTION_KEY: ${BACKUP_ENCRYPTION_KEY:?BACKUP_ENCRYPTION_KEY is required}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
+      BACKUP_RPO_MINUTES: ${BACKUP_RPO_MINUTES:-15}
+      BACKUP_MIN_FREE_BYTES: ${BACKUP_MIN_FREE_BYTES:-1073741824}
+      BACKUP_INTERVAL_SECONDS: 900
+    command: ["sh", "apps/backend/scripts/run-postgres-backup-scheduler.sh"]
+    volumes:
+      - ${BACKUP_HOST_PATH:?BACKUP_HOST_PATH is required}:/app/backups
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "node", "apps/backend/scripts/backup-status.mjs"]
+      interval: 15s
+      timeout: 10s
+      start_period: 10s
+      retries: 3
+    restart: unless-stopped
+    logging: *central-logging
+
+  frontend:
+    image: ${FRONTEND_IMAGE:-zhangling-frontend}
+    build:
+      context: ../..
+      dockerfile: apps/frontend/Dockerfile
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-127.0.0.1:8080}:8080"
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx:size=32m,mode=0755,uid=101,gid=101
+      - /var/run:size=4m,mode=0755,uid=101,gid=101
+      - /tmp:size=16m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "wget -qO- http://127.0.0.1:8080/health >/dev/null"
+      interval: 15s
+      timeout: 3s
+      start_period: 5s
+      retries: 3
+    restart: unless-stopped
+    logging: *central-logging
+
+volumes:
+  zhangling-postgres-data:

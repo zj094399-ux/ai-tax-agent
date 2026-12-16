@@ -1,0 +1,20 @@
+services:
+  storage-init:
+    logging: &local-operations-logging
+      driver: local
+      options:
+        max-size: ${LOCAL_LOG_MAX_SIZE:-20m}
+        max-file: ${LOCAL_LOG_MAX_FILE:-5}
+        compress: "true"
+
+  postgres:
+    logging: *local-operations-logging
+
+  app:
+    logging: *local-operations-logging
+
+  backup:
+    logging: *local-operations-logging
+
+  frontend:
+    logging: *local-operations-logging

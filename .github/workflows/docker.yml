@@ -1,0 +1,29 @@
+name: Docker demo
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/check-public-files.mjs
+      - run: node scripts/init-local.mjs --demo
+      - name: Build and verify isolated demo
+        run: |
+          set -euo pipefail
+          dc() { docker compose -p tax-demo --env-file apps/backend/private-runtime/demo/.env.local -f apps/backend/docker-compose.yml "$@"; }
+          dc config --format json | node scripts/check-local-compose.mjs tax-demo
+          dc build app frontend
+          dc up -d --no-build --wait --wait-timeout 240 || { dc ps -a; exit 1; }
+          dc exec -T app node apps/backend/scripts/seed-local-demo.mjs
+          dc exec -T app node apps/backend/scripts/seed-local-demo.mjs | grep '跳过'
+          curl -fsS http://127.0.0.1:13001/health/ready | grep -q '"status":"ready"'
+          curl -fsS http://127.0.0.1:18080/login -o /dev/null
+          node --env-file=apps/backend/private-runtime/demo/.env.local scripts/verify-demo.mjs

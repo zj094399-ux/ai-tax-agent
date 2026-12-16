@@ -1,0 +1,20 @@
+{
+  "name": "@zhangling/api-contract",
+  "version": "1.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    "./bootstrap": "./src/bootstrap.js",
+    "./result-layering": "./src/result-layering.js",
+    "./task-state-v2": {
+      "types": "./src/task-state-v2.d.ts",
+      "default": "./src/task-state-v2.js"
+    }
+  },
+  "scripts": {
+    "build": "find src -type f -name '*.js' -print0 | xargs -0 -n1 node --check"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

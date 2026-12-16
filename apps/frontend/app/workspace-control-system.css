@@ -1,0 +1,148 @@
+/* T99: shared workspace controls. Keep control geometry out of feature pages. */
+.zl-workspace-button {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--zl-space-2);
+  min-height: var(--zl-control-height);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0 15px;
+  font-family: var(--zl-font-family);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--zl-motion-fast), border-color var(--zl-motion-fast), color var(--zl-motion-fast), box-shadow var(--zl-motion-fast);
+}
+
+.zl-workspace-button[data-size="compact"] {
+  min-height: var(--zl-control-compact-height);
+  padding-inline: 12px;
+}
+
+.zl-workspace-button[data-size="touch"] {
+  min-height: var(--zl-control-touch-height);
+  padding-inline: 16px;
+}
+
+.zl-workspace-button[data-variant="primary"] {
+  background: var(--zl-brand);
+  color: #fff;
+  box-shadow: 0 4px 12px rgb(36 107 253 / 16%);
+}
+
+.zl-workspace-button[data-variant="primary"]:hover:not(:disabled) {
+  background: var(--zl-brand-hover);
+}
+
+.zl-workspace-button[data-variant="secondary"] {
+  border-color: var(--zl-line);
+  background: var(--zl-surface);
+  color: var(--zl-ink);
+}
+
+.zl-workspace-button[data-variant="secondary"]:hover:not(:disabled),
+.zl-workspace-button[data-variant="ghost"]:hover:not(:disabled) {
+  border-color: #b8c7dd;
+  background: var(--zl-brand-soft);
+  color: var(--zl-brand);
+}
+
+.zl-workspace-button[data-variant="danger"] {
+  border-color: #fecaca;
+  background: var(--zl-surface);
+  color: var(--zl-danger);
+}
+
+.zl-workspace-button[data-variant="danger"]:hover:not(:disabled) {
+  border-color: #fca5a5;
+  background: #fef2f2;
+}
+
+.zl-workspace-button[data-variant="ghost"] {
+  border-color: transparent;
+  background: transparent;
+  color: var(--zl-muted);
+  box-shadow: none;
+}
+
+.zl-workspace-button:focus-visible {
+  outline: 3px solid rgb(36 107 253 / 22%);
+  outline-offset: 2px;
+}
+
+.zl-workspace-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.52;
+  box-shadow: none;
+}
+
+.customer-service-layout[data-workspace-depth="customer"] .zl-workspace-button {
+  height: var(--zl-control-touch-height);
+  min-height: var(--zl-control-touch-height);
+}
+
+.management-row-action-menu {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.management-row-action-menu > summary {
+  display: inline-flex;
+  min-height: var(--zl-control-compact-height);
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--zl-line);
+  border-radius: 8px;
+  background: var(--zl-surface);
+  padding: 0 11px;
+  color: var(--zl-muted);
+  font-family: var(--zl-font-family);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.management-row-action-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.management-row-action-menu[open] > summary {
+  border-color: #b8c7dd;
+  background: var(--zl-brand-soft);
+  color: var(--zl-brand);
+}
+
+.management-row-action-menu > div {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  right: 0;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 32px));
+  border: 1px solid var(--zl-line);
+  border-radius: 10px;
+  background: var(--zl-surface);
+  padding: 8px;
+  box-shadow: 0 12px 32px rgb(15 23 42 / 14%);
+}
+
+.management-row-action-menu:not([open]) > div {
+  display: none;
+}
+
+.management-row-action-menu > summary:focus-visible {
+  outline: 3px solid rgb(36 107 253 / 22%);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zl-workspace-button {
+    transition-duration: 0.001ms;
+  }
+}

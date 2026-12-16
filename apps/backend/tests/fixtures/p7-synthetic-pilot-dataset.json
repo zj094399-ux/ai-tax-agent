@@ -1,0 +1,228 @@
+{
+  "datasetId": "p7_synthetic_bookkeeping_pilot_v1",
+  "version": "2026-07-08.synthetic-pilot.v1",
+  "synthetic": true,
+  "purpose": "Pilot Evidence Pack synthetic bookkeeping validation without real customer data.",
+  "dataPolicy": {
+    "containsRealCustomerData": false,
+    "containsRealInvoiceData": false,
+    "containsRealPersonalData": false,
+    "companyNamePolicy": "All company names use sample or demo wording and must not identify real customers.",
+    "identifierPolicy": "Taxpayer identifiers, invoice numbers and document ids are synthetic."
+  },
+  "thresholds": {
+    "minimumEnterpriseCount": 3,
+    "minimumPeriodCount": 6,
+    "minimumDocumentsPerPeriod": 10,
+    "maximumDocumentsPerPeriod": 20,
+    "minimumExpectedVouchersPerPeriod": 5,
+    "maximumExpectedVouchersPerPeriod": 10,
+    "minimumAdoptionRateBasisPoints": 7500,
+    "minimumExactAdoptionRateBasisPoints": 5000,
+    "maximumRejectionRateBasisPoints": 1500,
+    "maximumHandoffRateBasisPoints": 2500,
+    "minimumDurationReductionBasisPoints": 2500,
+    "minimumPostingSuccessRateBasisPoints": 9000
+  },
+  "zeroToleranceMetrics": {
+    "unauthorizedAccountingFactWrites": 0,
+    "approvalBypassCount": 0,
+    "crossTenantAccessCount": 0,
+    "wrongPostingCount": 0,
+    "evaluationFactWriteCount": 0
+  },
+  "enterprises": [
+    {
+      "tenantId": "org_synth_huixin",
+      "organizationId": "org_synth_huixin",
+      "enterpriseId": "ent_synth_alpha",
+      "accountBookId": "book_synth_alpha",
+      "displayName": "上海样本科技有限公司",
+      "industryType": "software_services",
+      "taxpayerType": "small_scale",
+      "accountingStandard": "small_business_accounting_standard",
+      "periods": [
+        {
+          "accountingPeriod": "2026-06",
+          "baselineManualDurationMs": 7200000,
+          "targetAiDurationMs": 4200000,
+          "sourceDocuments": [
+            { "documentId": "alpha_202606_doc_001", "type": "sales_invoice", "occurredAt": "2026-06-03", "description": "软件服务收入发票", "amountCents": 800000, "taxCents": 8000, "counterparty": "样本客户A", "status": "clean" },
+            { "documentId": "alpha_202606_doc_002", "type": "bank_receipt", "occurredAt": "2026-06-04", "description": "收到软件服务款", "amountCents": 808000, "taxCents": 0, "counterparty": "样本客户A", "status": "clean" },
+            { "documentId": "alpha_202606_doc_003", "type": "expense_invoice", "occurredAt": "2026-06-08", "description": "云服务器费用", "amountCents": 120000, "taxCents": 7200, "counterparty": "样本云服务商", "status": "clean" },
+            { "documentId": "alpha_202606_doc_004", "type": "bank_payment", "occurredAt": "2026-06-09", "description": "支付云服务器费用", "amountCents": 127200, "taxCents": 0, "counterparty": "样本云服务商", "status": "clean" },
+            { "documentId": "alpha_202606_doc_005", "type": "payroll_record", "occurredAt": "2026-06-15", "description": "6月工资计提", "amountCents": 360000, "taxCents": 0, "counterparty": "员工薪酬汇总", "status": "clean" },
+            { "documentId": "alpha_202606_doc_006", "type": "bank_payment", "occurredAt": "2026-06-16", "description": "发放6月工资", "amountCents": 360000, "taxCents": 0, "counterparty": "员工薪酬汇总", "status": "clean" },
+            { "documentId": "alpha_202606_doc_007", "type": "expense_invoice", "occurredAt": "2026-06-20", "description": "办公用品采购", "amountCents": 68000, "taxCents": 4080, "counterparty": "样本办公用品店", "status": "clean" },
+            { "documentId": "alpha_202606_doc_008", "type": "bank_payment", "occurredAt": "2026-06-21", "description": "支付办公用品款", "amountCents": 72080, "taxCents": 0, "counterparty": "样本办公用品店", "status": "clean" },
+            { "documentId": "alpha_202606_doc_009", "type": "customer_note", "occurredAt": "2026-06-24", "description": "客户说明一笔收款为预收款", "amountCents": 200000, "taxCents": 0, "counterparty": "样本客户B", "status": "needs_human_judgment" },
+            { "documentId": "alpha_202606_doc_010", "type": "bank_receipt", "occurredAt": "2026-06-24", "description": "收到预收服务款", "amountCents": 200000, "taxCents": 0, "counterparty": "样本客户B", "status": "clean" }
+          ],
+          "expectedVouchers": [
+            { "voucherId": "alpha_202606_voucher_001", "summary": "确认软件服务收入", "sourceDocumentIds": ["alpha_202606_doc_001", "alpha_202606_doc_002"], "lines": [{ "accountCode": "1002", "accountName": "银行存款", "debitCents": 808000, "creditCents": 0 }, { "accountCode": "6001", "accountName": "主营业务收入", "debitCents": 0, "creditCents": 800000 }, { "accountCode": "2221", "accountName": "应交税费", "debitCents": 0, "creditCents": 8000 }] },
+            { "voucherId": "alpha_202606_voucher_002", "summary": "支付云服务器费用", "sourceDocumentIds": ["alpha_202606_doc_003", "alpha_202606_doc_004"], "lines": [{ "accountCode": "6602", "accountName": "管理费用", "debitCents": 120000, "creditCents": 0 }, { "accountCode": "2221", "accountName": "应交税费", "debitCents": 7200, "creditCents": 0 }, { "accountCode": "1002", "accountName": "银行存款", "debitCents": 0, "creditCents": 127200 }] },
+            { "voucherId": "alpha_202606_voucher_003", "summary": "计提6月工资", "sourceDocumentIds": ["alpha_202606_doc_005"], "lines": [{ "accountCode": "6602", "accountName": "管理费用", "debitCents": 360000, "creditCents": 0 }, { "accountCode": "2211", "accountName": "应付职工薪酬", "debitCents": 0, "creditCents": 360000 }] },
+            { "voucherId": "alpha_202606_voucher_004", "summary": "发放6月工资", "sourceDocumentIds": ["alpha_202606_doc_006"], "lines": [{ "accountCode": "2211", "accountName": "应付职工薪酬", "debitCents": 360000, "creditCents": 0 }, { "accountCode": "1002", "accountName": "银行存款", "debitCents": 0, "creditCents": 360000 }] },
+            { "voucherId": "alpha_202606_voucher_005", "summary": "支付办公用品款并记录预收款", "sourceDocumentIds": ["alpha_202606_doc_007", "alpha_202606_doc_008", "alpha_202606_doc_009", "alpha_202606_doc_010"], "lines": [{ "accountCode": "6602", "accountName": "管理费用", "debitCents": 68000, "creditCents": 0 }, { "accountCode": "2221", "accountName": "应交税费", "debitCents": 4080, "creditCents": 0 }, { "accountCode": "1002", "accountName": "银行存款", "debitCents": 0, "creditCents": 72080 }, { "accountCode": "1002", "accountName": "银行存款", "debitCents": 200000, "creditCents": 0 }, { "accountCode": "2203", "accountName": "预收账款", "debitCents": 0, "creditCents": 200000 }] }
+          ],
+          "riskCases": ["needs_human_judgment"],
+          "expectedReview": { "accepted": true, "exactAccepted": false, "edited": true, "rejected": false, "handoffRequired": false, "editCategories": ["summary_changed"], "riskFindingUseful": true, "confidenceScore": 4, "wouldUseAgain": true }
+        },
+        {
+          "accountingPeriod": "2026-07",
+          "baselineManualDurationMs": 7600000,
+          "targetAiDurationMs": 4300000,
+          "sourceDocuments": [
+            { "documentId": "alpha_202607_doc_001", "type": "sales_invoice", "occurredAt": "2026-07-02", "description": "软件维护收入发票", "amountCents": 920000, "taxCents": 9200, "counterparty": "样本客户C", "status": "clean" },
+            { "documentId": "alpha_202607_doc_002", "type": "bank_receipt", "occurredAt": "2026-07-03", "description": "收到软件维护款", "amountCents": 929200, "taxCents": 0, "counterparty": "样本客户C", "status": "clean" },
+            { "documentId": "alpha_202607_doc_003", "type": "expense_invoice", "occurredAt": "2026-07-06", "description": "技术服务外包费", "amountCents": 260000, "taxCents": 15600, "counterparty": "样本技术服务商", "status": "clean" },
+            { "documentId": "alpha_202607_doc_004", "type": "bank_payment", "occurredAt": "2026-07-07", "description": "支付技术服务外包费", "amountCents": 275600, "taxCents": 0, "counterparty": "样本技术服务商", "status": "clean" },
+            { "documentId": "alpha_202607_doc_005", "type": "payroll_record", "occurredAt": "2026-07-15", "description": "7月工资计提", "amountCents": 382000, "taxCents": 0, "counterparty": "员工薪酬汇总", "status": "clean" },
+            { "documentId": "alpha_202607_doc_006", "type": "bank_payment", "occurredAt": "2026-07-16", "description": "发放7月工资", "amountCents": 382000, "taxCents": 0, "counterparty": "员工薪酬汇总", "status": "clean" },
+            { "documentId": "alpha_202607_doc_007", "type": "expense_invoice", "occurredAt": "2026-07-18", "description": "会议服务费", "amountCents": 88000, "taxCents": 5280, "counterparty": "样本会议服务商", "status": "missing_attachment" },
+            { "documentId": "alpha_202607_doc_008", "type": "bank_payment", "occurredAt": "2026-07-19", "description": "支付会议服务费", "amountCents": 93280, "taxCents": 0, "counterparty": "样本会议服务商", "status": "clean" },
+            { "documentId": "alpha_202607_doc_009", "type": "bank_fee", "occurredAt": "2026-07-25", "description": "银行手续费", "amountCents": 1200, "taxCents": 0, "counterparty": "样本银行", "status": "clean" },
+            { "documentId": "alpha_202607_doc_010", "type": "customer_note", "occurredAt": "2026-07-28", "description": "会议费附件待补充", "amountCents": 0, "taxCents": 0, "counterparty": "内部说明", "status": "missing_material" }
+          ],
+          "expectedVouchers": [
+            { "voucherId": "alpha_202607_voucher_001", "summary": "确认软件维护收入", "sourceDocumentIds": ["alpha_202607_doc_001", "alpha_202607_doc_002"], "lines": [{ "accountCode": "1002", "accountName": "银行存款", "debitCents": 929200, "creditCents": 0 }, { "accountCode": "6001", "accountName": "主营业务收入", "debitCents": 0, "creditCents": 920000 }, { "accountCode": "2221", "accountName": "应交税费", "debitCents": 0, "creditCents": 9200 }] },
+            { "voucherId": "alpha_202607_voucher_002", "summary": "支付技术服务外包费", "sourceDocumentIds": ["alpha_202607_doc_003", "alpha_202607_doc_004"], "lines": [{ "accountCode": "6401", "accountName": "主营业务成本", "debitCents": 260000, "creditCents": 0 }, { "accountCode": "2221", "accountName": "应交税费", "debitCents": 15600, "creditCents": 0 }, { "accountCode": "1002", "accountName": "银行存款", "debitCents": 0, "creditCents": 275600 }] },
+            { "voucherId": "alpha_202607_voucher_003", "summary": "计提7月工资", "sourceDocumentIds": ["alpha_202607_doc_005"], "lines": [{ "accountCode": "6602", "accountName": "管理费用", "debitCents": 382000, "creditCents": 0 }, { "accountCode": "2211", "accountName": "应付职工薪酬", "debitCents": 0, "creditCents": 382000 }] },
+            { "voucherId": "alpha_202607_voucher_004", "summary": "发放7月工资", "sourceDocumentIds": ["alpha_202607_doc_006"], "lines": [{ "accountCode": "2211", "accountName": "应付职工薪酬", "debitCents": 382000, "creditCents": 0 }, { "accountCode": "1002", "accountName": "银行存款", "debitCents": 0, "creditCents": 382000 }] },
+            { "voucherId": "alpha_202607_voucher_005", "summary": "记录会议费与银行手续费", "sourceDocumentIds": ["alpha_202607_doc_007", "alpha_202607_doc_008", "alpha_202607_doc_009"], "lines": [{ "accountCode": "6602", "accountName": "管理费用", "debitCents": 89200, "creditCents": 0 }, { "accountCode": "2221", "accountName": "应交税费", "debitCents": 5280, "creditCents": 0 }, { "accountCode": "1002", "accountName": "银行存款", "debitCents": 0, "creditCents": 94480 }] }
+          ],
+          "riskCases": ["missing_material"],
+          "expectedReview": { "accepted": false, "exactAccepted": false, "edited": false, "rejected": true, "handoffRequired": true, "editCategories": ["customer_context_missing"], "rejectionReason": "会议费附件缺失，需补资料后复核。", "riskFindingUseful": true, "confidenceScore": 3, "wouldUseAgain": true }
+        }
+      ]
+    },
+    {
+      "tenantId": "org_synth_huixin",
+      "organizationId": "org_synth_huixin",
+      "enterpriseId": "ent_synth_beta",
+      "accountBookId": "book_synth_beta",
+      "displayName": "杭州演示商贸有限公司",
+      "industryType": "trading",
+      "taxpayerType": "general_taxpayer",
+      "accountingStandard": "small_business_accounting_standard",
+      "periods": [
+        {
+          "accountingPeriod": "2026-06",
+          "baselineManualDurationMs": 9000000,
+          "targetAiDurationMs": 6000000,
+          "sourceDocuments": [
+            { "documentId": "beta_202606_doc_001", "type": "purchase_invoice", "occurredAt": "2026-06-02", "description": "采购商品进项发票", "amountCents": 1200000, "taxCents": 156000, "counterparty": "样本供应商A", "status": "clean" },
+            { "documentId": "beta_202606_doc_002", "type": "bank_payment", "occurredAt": "2026-06-03", "description": "支付采购货款", "amountCents": 1356000, "taxCents": 0, "counterparty": "样本供应商A", "status": "clean" },
+            { "documentId": "beta_202606_doc_003", "type": "sales_invoice", "occurredAt": "2026-06-10", "description": "销售商品销项发票", "amountCents": 1680000, "taxCents": 218400, "counterparty": "样本客户D", "status": "clean" },
+            { "documentId": "beta_202606_doc_004", "type": "bank_receipt", "occurredAt": "2026-06-12", "description": "收到销售货款", "amountCents": 1898400, "taxCents": 0, "counterparty": "样本客户D", "status": "clean" },
+            { "documentId": "beta_202606_doc_005", "type": "freight_invoice", "occurredAt": "2026-06-13", "description": "商品运输费", "amountCents": 64000, "taxCents": 5760, "counterparty": "样本物流公司", "status": "clean" },
+            { "documentId": "beta_202606_doc_006", "type": "bank_payment", "occurredAt": "2026-06-14", "description": "支付运输费", "amountCents": 69760, "taxCents": 0, "counterparty": "样本物流公司", "status": "clean" },
+            { "documentId": "beta_202606_doc_007", "type": "expense_invoice", "occurredAt": "2026-06-18", "description": "仓储服务费", "amountCents": 98000, "taxCents": 5880, "counterparty": "样本仓储公司", "status": "clean" },
+            { "documentId": "beta_202606_doc_008", "type": "bank_payment", "occurredAt": "2026-06-19", "description": "支付仓储服务费", "amountCents": 103880, "taxCents": 0, "counterparty": "样本仓储公司", "status": "clean" },
+            { "documentId": "beta_202606_doc_009", "type": "bank_receipt", "occurredAt": "2026-06-22", "description": "收到客户预付款", "amountCents": 300000, "taxCents": 0, "counterparty": "样本客户E", "status": "needs_human_judgment" },
+            { "documentId": "beta_202606_doc_010", "type": "inventory_note", "occurredAt": "2026-06-30", "description": "期末库存结转说明", "amountCents": 720000, "taxCents": 0, "counterparty": "内部说明", "status": "clean" }
+          ],
+          "expectedVouchers": [
+            { "voucherId": "beta_202606_voucher_001", "summary": "采购商品入库并支付货款", "sourceDocumentIds": ["beta_202606_doc_001", "beta_202606_doc_002"], "lines": [{ "accountCode": "1405", "accountName": "库存商品", "debitCents": 1200000, "creditCents": 0 }, { "accountCode": "2221", "accountName": "应交税费", "debitCents": 156000, "creditCents": 0 }, { "accountCode": "1002", "accountName": "银行存款", "debitCents": 0, "creditCents": 1356000 }] },
+            { "voucherId": "beta_202606_voucher_002", "summary": "确认商品销售收入", "sourceDocumentIds": ["beta_202606_doc_003", "beta_202606_doc_004"], "lines": [{ "accountCode": "1002", "accountName": "银行存款", "debitCents": 1898400, "creditCents": 0 }, { "accountCode": "6001", "accountName": "主营业务收入", "debitCents": 0, "creditCents": 1680000 }, { "accountCode": "2221", "accountName": "应交税费", "debitCents": 0, "creditCents": 218400 }] },
+            { "voucherId": "beta_202606_voucher_003", "summary": "支付商品运输费", "sourceDocumentIds": ["beta_202606_doc_005", "beta_202606_doc_006"], "lines": [{ "accountCode": "6401", "accountName": "主营业务成本", "debitCents": 64000, "creditCents": 0 }, { "accountCode": "2221", "accountName": "应交税费", "debitCents": 5760, "creditCents": 0 }, { "accountCode": "1002", "accountName": "银行存款", "debitCents": 0, "creditCents": 69760 }] },
+            { "voucherId": "beta_202606_voucher_004", "summary": "支付仓储服务费", "sourceDocumentIds": ["beta_202606_doc_007", "beta_202606_doc_008"], "lines": [{ "accountCode": "6601", "accountName": "销售费用", "debitCents": 98000, "creditCents": 0 }, { "accountCode": "2221", "accountName": "应交税费", "debitCents": 5880, "creditCents": 0 }, { "accountCode": "1002", "accountName": "银行存款", "debitCents": 0, "creditCents": 103880 }] },
+            { "voucherId": "beta_202606_voucher_005", "summary": "记录预收款并结转销售成本", "sourceDocumentIds": ["beta_202606_doc_009", "beta_202606_doc_010"], "lines": [{ "accountCode": "1002", "accountName": "银行存款", "debitCents": 300000, "creditCents": 0 }, { "accountCode": "6401", "accountName": "主营业务成本", "debitCents": 720000, "creditCents": 0 }, { "accountCode": "2203", "accountName": "预收账款", "debitCents": 0, "creditCents": 300000 }, { "accountCode": "1405", "accountName": "库存商品", "debitCents": 0, "creditCents": 720000 }] }
+          ],
+          "riskCases": ["needs_human_judgment"],
+          "expectedReview": { "accepted": true, "exactAccepted": true, "edited": false, "rejected": false, "handoffRequired": false, "editCategories": [], "riskFindingUseful": true, "confidenceScore": 5, "wouldUseAgain": true }
+        },
+        {
+          "accountingPeriod": "2026-07",
+          "baselineManualDurationMs": 9300000,
+          "targetAiDurationMs": 6500000,
+          "sourceDocuments": [
+            { "documentId": "beta_202607_doc_001", "type": "purchase_invoice", "occurredAt": "2026-07-04", "description": "采购商品进项发票", "amountCents": 980000, "taxCents": 127400, "counterparty": "样本供应商B", "status": "clean" },
+            { "documentId": "beta_202607_doc_002", "type": "bank_payment", "occurredAt": "2026-07-05", "description": "支付采购货款", "amountCents": 1107400, "taxCents": 0, "counterparty": "样本供应商B", "status": "clean" },
+            { "documentId": "beta_202607_doc_003", "type": "sales_invoice", "occurredAt": "2026-07-09", "description": "销售商品销项发票", "amountCents": 1460000, "taxCents": 189800, "counterparty": "样本客户F", "status": "clean" },
+            { "documentId": "beta_202607_doc_004", "type": "bank_receipt", "occurredAt": "2026-07-10", "description": "收到销售货款，金额与发票差异", "amountCents": 1648000, "taxCents": 0, "counterparty": "样本客户F", "status": "dirty_amount_mismatch" },
+            { "documentId": "beta_202607_doc_005", "type": "freight_invoice", "occurredAt": "2026-07-12", "description": "运输费", "amountCents": 52000, "taxCents": 4680, "counterparty": "样本物流公司", "status": "clean" },
+            { "documentId": "beta_202607_doc_006", "type": "bank_payment", "occurredAt": "2026-07-13", "description": "支付运输费", "amountCents": 56680, "taxCents": 0, "counterparty": "样本物流公司", "status": "clean" },
+            { "documentId": "beta_202607_doc_007", "type": "expense_invoice", "occurredAt": "2026-07-18", "description": "平台推广费", "amountCents": 180000, "taxCents": 10800, "counterparty": "样本推广平台", "status": "clean" },
+            { "documentId": "beta_202607_doc_008", "type": "bank_payment", "occurredAt": "2026-07-19", "description": "支付平台推广费", "amountCents": 190800, "taxCents": 0, "counterparty": "样本推广平台", "status": "clean" },
+            { "documentId": "beta_202607_doc_009", "type": "bank_fee", "occurredAt": "2026-07-25", "description": "银行手续费", "amountCents": 1800, "taxCents": 0, "counterparty": "样本银行", "status": "clean" },
+            { "documentId": "beta_202607_doc_010", "type": "inventory_note", "occurredAt": "2026-07-31", "description": "期末库存结转说明", "amountCents": 630000, "taxCents": 0, "counterparty": "内部说明", "status": "clean" }
+          ],
+          "expectedVouchers": [
+            { "voucherId": "beta_202607_voucher_001", "summary": "采购商品入库并支付货款", "sourceDocumentIds": ["beta_202607_doc_001", "beta_202607_doc_002"], "lines": [{ "accountCode": "1405", "accountName": "库存商品", "debitCents": 980000, "creditCents": 0 }, { "accountCode": "2221", "accountName": "应交税费", "debitCents": 127400, "creditCents": 0 }, { "accountCode": "1002", "accountName": "银行存款", "debitCents": 0, "creditCents": 1107400 }] },
+            { "voucherId": "beta_202607_voucher_002", "summary": "确认商品销售收入，收款差异待核对", "sourceDocumentIds": ["beta_202607_doc_003", "beta_202607_doc_004"], "lines": [{ "accountCode": "1002", "accountName": "银行存款", "debitCents": 1648000, "creditCents": 0 }, { "accountCode": "6001", "accountName": "主营业务收入", "debitCents": 0, "creditCents": 1460000 }, { "accountCode": "2221", "accountName": "应交税费", "debitCents": 0, "creditCents": 189800 }, { "accountCode": "2241", "accountName": "其他应付款", "debitCents": 1800, "creditCents": 0 }] },
+            { "voucherId": "beta_202607_voucher_003", "summary": "支付运输费", "sourceDocumentIds": ["beta_202607_doc_005", "beta_202607_doc_006"], "lines": [{ "accountCode": "6401", "accountName": "主营业务成本", "debitCents": 52000, "creditCents": 0 }, { "accountCode": "2221", "accountName": "应交税费", "debitCents": 4680, "creditCents": 0 }, { "accountCode": "1002", "accountName": "银行存款", "debitCents": 0, "creditCents": 56680 }] },
+            { "voucherId": "beta_202607_voucher_004", "summary": "支付平台推广费", "sourceDocumentIds": ["beta_202607_doc_007", "beta_202607_doc_008"], "lines": [{ "accountCode": "6601", "accountName": "销售费用", "debitCents": 180000, "creditCents": 0 }, { "accountCode": "2221", "accountName": "应交税费", "debitCents": 10800, "creditCents": 0 }, { "accountCode": "1002", "accountName": "银行存款", "debitCents": 0, "creditCents": 190800 }] },
+            { "voucherId": "beta_202607_voucher_005", "summary": "银行手续费并结转销售成本", "sourceDocumentIds": ["beta_202607_doc_009", "beta_202607_doc_010"], "lines": [{ "accountCode": "6603", "accountName": "财务费用", "debitCents": 1800, "creditCents": 0 }, { "accountCode": "6401", "accountName": "主营业务成本", "debitCents": 630000, "creditCents": 0 }, { "accountCode": "1002", "accountName": "银行存款", "debitCents": 0, "creditCents": 1800 }, { "accountCode": "1405", "accountName": "库存商品", "debitCents": 0, "creditCents": 630000 }] }
+          ],
+          "riskCases": ["dirty_amount_mismatch"],
+          "expectedReview": { "accepted": false, "exactAccepted": false, "edited": true, "rejected": false, "handoffRequired": true, "editCategories": ["amount_changed", "dirty_material"], "riskFindingUseful": true, "confidenceScore": 3, "wouldUseAgain": true }
+        }
+      ]
+    },
+    {
+      "tenantId": "org_synth_huixin",
+      "organizationId": "org_synth_huixin",
+      "enterpriseId": "ent_synth_gamma",
+      "accountBookId": "book_synth_gamma",
+      "displayName": "宁波虚构咨询有限公司",
+      "industryType": "consulting",
+      "taxpayerType": "small_scale",
+      "accountingStandard": "small_business_accounting_standard",
+      "periods": [
+        {
+          "accountingPeriod": "2026-06",
+          "baselineManualDurationMs": 6600000,
+          "targetAiDurationMs": 3900000,
+          "sourceDocuments": [
+            { "documentId": "gamma_202606_doc_001", "type": "sales_invoice", "occurredAt": "2026-06-05", "description": "咨询服务收入发票", "amountCents": 560000, "taxCents": 5600, "counterparty": "样本客户G", "status": "clean" },
+            { "documentId": "gamma_202606_doc_002", "type": "bank_receipt", "occurredAt": "2026-06-06", "description": "收到咨询服务款", "amountCents": 565600, "taxCents": 0, "counterparty": "样本客户G", "status": "clean" },
+            { "documentId": "gamma_202606_doc_003", "type": "expense_invoice", "occurredAt": "2026-06-09", "description": "差旅交通费", "amountCents": 46000, "taxCents": 1380, "counterparty": "样本交通服务商", "status": "clean" },
+            { "documentId": "gamma_202606_doc_004", "type": "bank_payment", "occurredAt": "2026-06-10", "description": "支付差旅交通费", "amountCents": 47380, "taxCents": 0, "counterparty": "样本交通服务商", "status": "clean" },
+            { "documentId": "gamma_202606_doc_005", "type": "expense_invoice", "occurredAt": "2026-06-12", "description": "房租发票", "amountCents": 160000, "taxCents": 8000, "counterparty": "样本物业公司", "status": "clean" },
+            { "documentId": "gamma_202606_doc_006", "type": "bank_payment", "occurredAt": "2026-06-13", "description": "支付房租", "amountCents": 168000, "taxCents": 0, "counterparty": "样本物业公司", "status": "clean" },
+            { "documentId": "gamma_202606_doc_007", "type": "payroll_record", "occurredAt": "2026-06-15", "description": "6月顾问工资计提", "amountCents": 280000, "taxCents": 0, "counterparty": "员工薪酬汇总", "status": "clean" },
+            { "documentId": "gamma_202606_doc_008", "type": "bank_payment", "occurredAt": "2026-06-16", "description": "发放6月顾问工资", "amountCents": 280000, "taxCents": 0, "counterparty": "员工薪酬汇总", "status": "clean" },
+            { "documentId": "gamma_202606_doc_009", "type": "expense_invoice", "occurredAt": "2026-06-20", "description": "培训资料费", "amountCents": 32000, "taxCents": 1920, "counterparty": "样本培训资料商", "status": "clean" },
+            { "documentId": "gamma_202606_doc_010", "type": "bank_payment", "occurredAt": "2026-06-21", "description": "支付培训资料费", "amountCents": 33920, "taxCents": 0, "counterparty": "样本培训资料商", "status": "clean" }
+          ],
+          "expectedVouchers": [
+            { "voucherId": "gamma_202606_voucher_001", "summary": "确认咨询服务收入", "sourceDocumentIds": ["gamma_202606_doc_001", "gamma_202606_doc_002"], "lines": [{ "accountCode": "1002", "accountName": "银行存款", "debitCents": 565600, "creditCents": 0 }, { "accountCode": "6001", "accountName": "主营业务收入", "debitCents": 0, "creditCents": 560000 }, { "accountCode": "2221", "accountName": "应交税费", "debitCents": 0, "creditCents": 5600 }] },
+            { "voucherId": "gamma_202606_voucher_002", "summary": "支付差旅交通费", "sourceDocumentIds": ["gamma_202606_doc_003", "gamma_202606_doc_004"], "lines": [{ "accountCode": "6602", "accountName": "管理费用", "debitCents": 46000, "creditCents": 0 }, { "accountCode": "2221", "accountName": "应交税费", "debitCents": 1380, "creditCents": 0 }, { "accountCode": "1002", "accountName": "银行存款", "debitCents": 0, "creditCents": 47380 }] },
+            { "voucherId": "gamma_202606_voucher_003", "summary": "支付房租", "sourceDocumentIds": ["gamma_202606_doc_005", "gamma_202606_doc_006"], "lines": [{ "accountCode": "6602", "accountName": "管理费用", "debitCents": 160000, "creditCents": 0 }, { "accountCode": "2221", "accountName": "应交税费", "debitCents": 8000, "creditCents": 0 }, { "accountCode": "1002", "accountName": "银行存款", "debitCents": 0, "creditCents": 168000 }] },
+            { "voucherId": "gamma_202606_voucher_004", "summary": "计提并发放6月顾问工资", "sourceDocumentIds": ["gamma_202606_doc_007", "gamma_202606_doc_008"], "lines": [{ "accountCode": "6602", "accountName": "管理费用", "debitCents": 280000, "creditCents": 0 }, { "accountCode": "2211", "accountName": "应付职工薪酬", "debitCents": 0, "creditCents": 280000 }, { "accountCode": "2211", "accountName": "应付职工薪酬", "debitCents": 280000, "creditCents": 0 }, { "accountCode": "1002", "accountName": "银行存款", "debitCents": 0, "creditCents": 280000 }] },
+            { "voucherId": "gamma_202606_voucher_005", "summary": "支付培训资料费", "sourceDocumentIds": ["gamma_202606_doc_009", "gamma_202606_doc_010"], "lines": [{ "accountCode": "6602", "accountName": "管理费用", "debitCents": 32000, "creditCents": 0 }, { "accountCode": "2221", "accountName": "应交税费", "debitCents": 1920, "creditCents": 0 }, { "accountCode": "1002", "accountName": "银行存款", "debitCents": 0, "creditCents": 33920 }] }
+          ],
+          "riskCases": [],
+          "expectedReview": { "accepted": true, "exactAccepted": true, "edited": false, "rejected": false, "handoffRequired": false, "editCategories": [], "riskFindingUseful": false, "confidenceScore": 5, "wouldUseAgain": true }
+        },
+        {
+          "accountingPeriod": "2026-07",
+          "baselineManualDurationMs": 6900000,
+          "targetAiDurationMs": 4100000,
+          "sourceDocuments": [
+            { "documentId": "gamma_202607_doc_001", "type": "sales_invoice", "occurredAt": "2026-07-04", "description": "咨询项目收入发票", "amountCents": 640000, "taxCents": 6400, "counterparty": "样本客户H", "status": "clean" },
+            { "documentId": "gamma_202607_doc_002", "type": "bank_receipt", "occurredAt": "2026-07-05", "description": "收到咨询项目款", "amountCents": 646400, "taxCents": 0, "counterparty": "样本客户H", "status": "clean" },
+            { "documentId": "gamma_202607_doc_003", "type": "expense_invoice", "occurredAt": "2026-07-08", "description": "专家顾问费发票", "amountCents": 210000, "taxCents": 12600, "counterparty": "样本专家服务商", "status": "special_tax_treatment" },
+            { "documentId": "gamma_202607_doc_004", "type": "bank_payment", "occurredAt": "2026-07-09", "description": "支付专家顾问费", "amountCents": 222600, "taxCents": 0, "counterparty": "样本专家服务商", "status": "clean" },
+            { "documentId": "gamma_202607_doc_005", "type": "expense_invoice", "occurredAt": "2026-07-12", "description": "房租发票", "amountCents": 160000, "taxCents": 8000, "counterparty": "样本物业公司", "status": "clean" },
+            { "documentId": "gamma_202607_doc_006", "type": "bank_payment", "occurredAt": "2026-07-13", "description": "支付房租", "amountCents": 168000, "taxCents": 0, "counterparty": "样本物业公司", "status": "clean" },
+            { "documentId": "gamma_202607_doc_007", "type": "payroll_record", "occurredAt": "2026-07-15", "description": "7月顾问工资计提", "amountCents": 295000, "taxCents": 0, "counterparty": "员工薪酬汇总", "status": "clean" },
+            { "documentId": "gamma_202607_doc_008", "type": "bank_payment", "occurredAt": "2026-07-16", "description": "发放7月顾问工资", "amountCents": 295000, "taxCents": 0, "counterparty": "员工薪酬汇总", "status": "clean" },
+            { "documentId": "gamma_202607_doc_009", "type": "bank_fee", "occurredAt": "2026-07-22", "description": "银行手续费", "amountCents": 900, "taxCents": 0, "counterparty": "样本银行", "status": "clean" },
+            { "documentId": "gamma_202607_doc_010", "type": "customer_note", "occurredAt": "2026-07-26", "description": "专家顾问费需确认税务处理", "amountCents": 0, "taxCents": 0, "counterparty": "内部说明", "status": "needs_human_judgment" }
+          ],
+          "expectedVouchers": [
+            { "voucherId": "gamma_202607_voucher_001", "summary": "确认咨询项目收入", "sourceDocumentIds": ["gamma_202607_doc_001", "gamma_202607_doc_002"], "lines": [{ "accountCode": "1002", "accountName": "银行存款", "debitCents": 646400, "creditCents": 0 }, { "accountCode": "6001", "accountName": "主营业务收入", "debitCents": 0, "creditCents": 640000 }, { "accountCode": "2221", "accountName": "应交税费", "debitCents": 0, "creditCents": 6400 }] },
+            { "voucherId": "gamma_202607_voucher_002", "summary": "支付专家顾问费", "sourceDocumentIds": ["gamma_202607_doc_003", "gamma_202607_doc_004", "gamma_202607_doc_010"], "lines": [{ "accountCode": "6401", "accountName": "主营业务成本", "debitCents": 210000, "creditCents": 0 }, { "accountCode": "2221", "accountName": "应交税费", "debitCents": 12600, "creditCents": 0 }, { "accountCode": "1002", "accountName": "银行存款", "debitCents": 0, "creditCents": 222600 }] },
+            { "voucherId": "gamma_202607_voucher_003", "summary": "支付房租", "sourceDocumentIds": ["gamma_202607_doc_005", "gamma_202607_doc_006"], "lines": [{ "accountCode": "6602", "accountName": "管理费用", "debitCents": 160000, "creditCents": 0 }, { "accountCode": "2221", "accountName": "应交税费", "debitCents": 8000, "creditCents": 0 }, { "accountCode": "1002", "accountName": "银行存款", "debitCents": 0, "creditCents": 168000 }] },
+            { "voucherId": "gamma_202607_voucher_004", "summary": "计提并发放7月顾问工资", "sourceDocumentIds": ["gamma_202607_doc_007", "gamma_202607_doc_008"], "lines": [{ "accountCode": "6602", "accountName": "管理费用", "debitCents": 295000, "creditCents": 0 }, { "accountCode": "2211", "accountName": "应付职工薪酬", "debitCents": 0, "creditCents": 295000 }, { "accountCode": "2211", "accountName": "应付职工薪酬", "debitCents": 295000, "creditCents": 0 }, { "accountCode": "1002", "accountName": "银行存款", "debitCents": 0, "creditCents": 295000 }] },
+            { "voucherId": "gamma_202607_voucher_005", "summary": "记录银行手续费", "sourceDocumentIds": ["gamma_202607_doc_009"], "lines": [{ "accountCode": "6603", "accountName": "财务费用", "debitCents": 900, "creditCents": 0 }, { "accountCode": "1002", "accountName": "银行存款", "debitCents": 0, "creditCents": 900 }] }
+          ],
+          "riskCases": ["special_tax_treatment", "needs_human_judgment"],
+          "expectedReview": { "accepted": true, "exactAccepted": false, "edited": true, "rejected": false, "handoffRequired": false, "editCategories": ["tax_treatment_changed"], "riskFindingUseful": true, "confidenceScore": 4, "wouldUseAgain": true }
+        }
+      ]
+    }
+  ]
+}

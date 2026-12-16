@@ -1,0 +1,9 @@
+services:
+  app:
+    volumes:
+      - type: bind
+        source: ${CLAMAV_SOCKET_DIRECTORY:?CLAMAV_SOCKET_DIRECTORY is required}
+        target: ${CLAMAV_SOCKET_DIRECTORY:?CLAMAV_SOCKET_DIRECTORY is required}
+        read_only: true
+    group_add:
+      - "${CLAMAV_SOCKET_GID:?CLAMAV_SOCKET_GID is required}"

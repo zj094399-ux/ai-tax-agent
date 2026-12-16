@@ -1,0 +1,46 @@
+{
+  "users": [
+    {
+      "id": "user_fixture_customer",
+      "username": "fixture_customer",
+      "passwordHash": "pbkdf2$210000$fictional-salt$fictional-derived-value",
+      "role": "customer",
+      "name": "虚构测试客户",
+      "company": "虚构测试企业",
+      "tenantId": "org_fixture",
+      "enterpriseId": "enterprise_fixture"
+    },
+    {
+      "id": "user_fixture_admin",
+      "username": "fixture_admin",
+      "passwordHash": "pbkdf2$210000$fictional-salt$fictional-derived-value",
+      "role": "admin",
+      "name": "虚构测试管理员",
+      "company": "虚构测试组织",
+      "tenantId": "org_fixture"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "conversation_fixture",
+      "tenantId": "org_fixture",
+      "enterpriseId": "enterprise_fixture",
+      "customerUserId": "user_fixture_customer",
+      "createdAt": "2026-06-12T00:00:00.000Z",
+      "updatedAt": "2026-06-12T00:00:00.000Z",
+      "messages": [
+        {
+          "id": "message_fixture",
+          "role": "user",
+          "content": "这是一条虚构迁移测试消息。",
+          "createdAt": "2026-06-12T00:00:00.000Z"
+        }
+      ]
+    }
+  ],
+  "tickets": [],
+  "invoices": [],
+  "knowledgeBase": [],
+  "auditLogs": [],
+  "approvals": []
+}
